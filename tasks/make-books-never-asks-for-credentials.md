@@ -1,110 +1,63 @@
-# `make books` must never ask for a GitHub user name or password
+# `make books` never asks for a GitHub user name or password
 
-**Status:** in progress — approved 2026-11-29
-**Priority:** 3 (it stalls an unattended build until someone answers a dialog)
-**Difficulty:** 3 (one short environment block in 46 fetch scripts and a few tools)
-**Created:** 2026-11-29 (William Emerison Six <billsix@gmail.com>)
+**Done 2026-11-29** (agent. Reported and approved by William Emerison Six <billsix@gmail.com>, 2026-11-29:
+"a pop up prompted me for a github username and password. it shouldn't it should be a batch thing").
 
-## BLUF
+## What was wrong
 
-On the maintainer's host, `make books` opened a window asking for a GitHub user name and password. The
-fetch scripts turn off git's *terminal* prompt but not its *graphical* one (askpass), and Algebra 1's
-vanished upstream makes GitHub ask for a login. Done means no git command that `make books` runs can prompt
-in any way: a repository that is gone fails at once and the mirror is tried.
+- **The trigger:** `https://github.com/openstax/osbooks-algebra-1` is gone, and GitHub answers an anonymous
+  request for a missing repository with a login challenge. The other 44 upstreams and the Trench repository
+  answered anonymously.
+- **The bug:** `fetch.sh` set only `GIT_TERMINAL_PROMPT=0`. Git asks a credential helper first, then an askpass
+  program (`GIT_ASKPASS`, `core.askPass`, `SSH_ASKPASS`), then the terminal; that variable stops only the
+  last. Of everything `make books` calls, the `git fetch` in `fetch.sh` is the only git command that reaches
+  GitHub. Which program drew the window on the maintainer's host was not established.
+- **A second defect on the same path:** after a failed fetch the scripts left `checkout/` behind, and
+  `tools/build-books.sh` fetches only when there is none, so the next run would have built an empty one.
 
-## Context
+## What changed
 
-**Read first:** `tools/build-books.sh`, `tools/book-template/fetch.sh`,
-`trench/elementary-differential-equations/fetch.sh`, and
-`tasks/reference/openstax/algebra-1-upstream-removal.md`.
+- The template's and the 45 books' `fetch.sh` (by a one-off script, deleted with the archive commit) and the
+  Trench book's (by hand) export `GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS=` (empty: git then skips `core.askPass`
+  and `SSH_ASKPASS`) and a `GIT_CONFIG_COUNT` entry that clears the credential helpers.
+- On a failed fetch they remove the `checkout/` this run created; one that was already there keeps its files
+  and loses only the new `.git`. The maintainer decided this belonged in the task.
+- `tools/bump-pins.sh`, `tools/add-book.sh`, `tools/survey-upstream-books.py` and the anonymous reads of
+  `tools/mirror-upstreams.sh` got the same protection. The mirror push, `gh` and `tools/publish-pages.sh` are
+  untouched and may still ask.
 
-**What was reported** (the maintainer, 2026-11-29): a pop-up during `make books`; it should run as a batch.
+## Options not taken
 
-**What `make books` calls:** `tools/build-books.sh`, then per folder `fetch.sh` (only when there is no
-`checkout/`), `apply.sh` (local copies), `make dist` (`podman build` and `podman run`; the Makefile's only git
-call is `git rev-parse`), and `collect` (local copies). The only git command in that chain that reaches GitHub
-is the `git fetch` in `fetch.sh`.
+- Exporting the settings only in `tools/build-books.sh`: a `fetch.sh` run by hand would still have asked.
+- Pointing Algebra 1 straight at its mirror: the next upstream to vanish would have asked again.
 
-**The cause, as far as it was established on 2026-11-29:**
+## Verification (2026-11-29, git 2.56.1)
 
-1. `https://github.com/openstax/osbooks-algebra-1` is gone. GitHub answers an anonymous request for a missing
-   repository with a login challenge, so git looks for credentials. An anonymous `git ls-remote` with prompts
-   off failed for that upstream only; the other 44 and the Trench repository answered.
-2. `fetch.sh` sets `GIT_TERMINAL_PROMPT=0`, whose comment says it makes a missing repository "fail at once
-   instead of asking for a user name". Git consults an askpass program (`GIT_ASKPASS`, `core.askPass`, then
-   `SSH_ASKPASS`) before the terminal, and that variable does not disable it. A desktop session commonly sets
-   one, so the dialog appears. `core.askPass` and `SSH_ASKPASS` were each tested.
-3. A credential helper is a second way to open a window, and is also called.
+Run with a global git config naming a fake askpass, a fake credential helper and a fake per-URL helper, and
+`SSH_ASKPASS` set, each logging every call:
 
-Not established: which program drew the window on the host. `[HOST] env | grep -i askpass; git config
---show-origin --get-regexp 'credential|askpass'` would say; the fix covers both kinds, so it does not wait
-on that.
+| Run | Calls logged | Result |
+|---|---|---|
+| Algebra 1's script before the change | 3 (helper twice, askpass once) | fetched from the mirror |
+| Algebra 1's script after | 0 | fetched from the mirror, at the pin |
+| a copy whose upstream and mirror do not exist | 0 | exit 1, no `checkout/` left |
+| the same with a `checkout/` already there | 0 | exit 1, its file kept, no `.git` |
+| Trench | 0 | fetched at the pin |
+| a Trench copy whose repository does not exist | 0 | exit 1, no `checkout/` left |
+| `mirror-upstreams.sh check`, `add-book.sh`, `bump-pins.sh`, the survey's `answers()` on missing repositories | 0 | each failed as it should |
 
-**Reproduced in the sandbox** (git 2.56.1; a fake askpass and a fake helper that log each call; fetching
-Algebra 1's pin from the vanished upstream; every run had `GIT_TERMINAL_PROMPT=0`):
+- `make algebra-1` in a fresh worktree of this branch under the same config: PASS (403 s), 0 calls.
+- The one-off script's second run rewrote 0 files; apart from names, pins and comments the 45 scripts are
+  one text; every script kept its mode and passes `bash -n`.
 
-| Setting | Asked? |
-|---|---|
-| as `fetch.sh` does today, `SSH_ASKPASS` set | **yes**: "Username for 'https://github.com':" |
-| as today, `core.askPass` set | **yes** |
-| plus `GIT_ASKPASS=` (empty), both askpasses set | no |
-| plus `GIT_ASKPASS=/bin/false`, `SSH_ASKPASS` set | no |
-| `GIT_ASKPASS=`, a credential helper configured | the **helper is still called** |
-| `GIT_ASKPASS=`, helper list cleared (`-c credential.helper=`) | no |
-| as today, askpass and helper both set in the global git config | **yes, both** |
-| the same global config, with the block the plan proposes | no |
+## Not done
 
-**Where else the gap exists:**
+- **The run on the host, from the desktop session that showed the window,** is the maintainer's: a build whose
+  Algebra 1 folder has no `checkout/`.
+- The other 44 book scripts were not run: they are the same text as Algebra 1's.
+- 44 of the 45 mirrors did not answer anonymously that day; pushing them is
+  `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`.
 
-- All 45 `openstax/osbooks-*/fetch.sh` are the same text but for names, pins and comments. Each tries the
-  upstream and then the mirror. 44 of the 45 mirrors do not answer anonymously (2026-11-29; only Algebra 1's
-  does), so a second upstream that vanished would prompt twice. `tools/fill-book-folders.py` does not write
-  `fetch.sh`.
-- The Trench `fetch.sh` has no protection at all, not even `GIT_TERMINAL_PROMPT=0`.
-- Outside `make books`: `tools/bump-pins.sh`, `tools/add-book.sh`, `tools/survey-upstream-books.py` and
-  `tools/mirror-upstreams.sh` set only `GIT_TERMINAL_PROMPT=0`.
-- `tools/mirror-upstreams.sh push` and `tools/publish-pages.sh` **need** the maintainer's credentials. Their
-  pushes must keep prompting.
+## Recorded
 
-**A second defect on the same path** (read in the code, not run): when both fetches fail, `fetch.sh` removes
-`checkout/.git` and leaves the empty `checkout/`. `tools/build-books.sh` tests only `[ -d "$dir/checkout" ]`,
-so the next `make books` skips the fetch and builds an empty checkout. The Trench script leaves its `.git` too,
-so running it again reports the checkout as already fetched.
-
-## Goal
-
-`make books` runs unattended on any machine, whatever askpass program or credential helper it has.
-
-## Plan
-
-- [ ] In `tools/book-template/fetch.sh`, before the fetches, export once:
-      `GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS=` (empty: git then skips `core.askPass` and `SSH_ASKPASS`), and
-      `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=` (an empty value clears the
-      helper list). Drop the per-command `GIT_TERMINAL_PROMPT=0` and correct the comment. Every repository
-      fetched is public, so no credential is lost.
-- [ ] Apply the same block to the 45 book scripts with an idempotent script under
-      `tasks/adhoc/make-books-never-asks-for-credentials/` (leave pins and comments; keep `+x`), and to the
-      Trench script by hand.
-- [ ] Same protection for the read-only git calls in `bump-pins.sh`, `add-book.sh`,
-      `survey-upstream-books.py` and `mirror-upstreams.sh` (`check`, and the upstream reads of `push`), never
-      around a push or `gh`.
-- [ ] If question 1 is yes: remove the failed `checkout/` in both kinds of fetch script, only when this run
-      created it.
-- [ ] Verify with the fake askpass and helper, both set as the user's git config would set them: Algebra 1's
-      `fetch.sh` in a scratch copy logs no call and succeeds from the mirror; a copy whose upstream and mirror
-      do not exist exits 1 with no call; the Trench script the same.
-- [ ] Verify the codemod's second run changes nothing, and that `make algebra-1` builds.
-- [ ] `[HOST]` the maintainer runs `rm -rf openstax/osbooks-algebra-1/checkout && make algebra-1` from the
-      desktop session that showed the window: no window, PASS. (This deletes that book's fetched checkout
-      and its build outputs; the source is fetched again from the mirror.)
-
-## Notes / decisions
-
-- **Not proposed: exporting these only in `tools/build-books.sh`.** It would silence `make books` but not a
-  `fetch.sh` run by hand, and the README documents that.
-- **Not proposed: pointing Algebra 1 straight at its mirror.** It removes today's trigger only; the next
-  upstream to vanish would prompt again.
-
-## Decisions (William Emerison Six <billsix@gmail.com>, 2026-11-29)
-
-1. Also fix the leftover `checkout/` after a failed fetch: **yes**.
+Root `CLAUDE.md` ("Contracts"), `openstax/CLAUDE.md` ("Per-book folder contract").

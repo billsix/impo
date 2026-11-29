@@ -80,7 +80,10 @@ The two layers have two different owners, and imps must not blur them:
 - `fetch.sh` — fetch the pinned OpenStax content into `checkout/` (gitignored). `UPSTREAM_URL`,
   `MIRROR_URL` (the maintainer's public backup, tried when the upstream does not provide the pin) and
   `PIN_SHA` live here; the pin is the upstream default-branch head at the last sync, or at the day the
-  book was added. Sets `commit.gpgsign false` in the checkout (sandbox signing fails). Idempotent.
+  book was added. Sets `commit.gpgsign false` in the checkout (sandbox signing fails). Never asks for credentials (it turns
+  off git's terminal prompt, askpass programs and credential helpers), and removes the `checkout/` it made
+  when the fetch fails. Idempotent. The script is `tools/book-template/fetch.sh` filled in; `tools/fill-book-folders.py`
+  does not rewrite it, so a change to it is applied to every folder by a one-off script.
 - `apply.sh` — overlay `../tooling/` onto `checkout/` (the "apply" step; see above). Guarded/idempotent.
   The Makefile runs it before every build (`make convert`/`pdf`/`html`/`epub`/`dist`, and `format`, `test`,
   `fetch-exercises`, `shell`), so a toolchain edit cannot miss a build. It copies only what differs and
