@@ -22,6 +22,14 @@ MIRROR_URL=https://github.com/billsix/osbooks-world-history
 
 CHECKOUT=checkout
 
+# Never ask for credentials: everything fetched here is public, and GitHub answers
+# a request for a repository that is gone with a login challenge. These turn off
+# the terminal prompt, the askpass programs (the empty GIT_ASKPASS overrides
+# core.askPass and SSH_ASKPASS) and the credential helpers (the empty value clears
+# the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 if [ -e "$CHECKOUT/.git" ]; then
     echo "fetch.sh: $CHECKOUT/ already exists — leaving it untouched."
     echo "          (delete it and re-run to refetch at $PIN_SHA)"
@@ -29,6 +37,9 @@ if [ -e "$CHECKOUT/.git" ]; then
 fi
 
 echo "fetch.sh: fetching $UPSTREAM_URL @ $PIN_SHA -> $CHECKOUT/ ..."
+# What to remove if the fetch fails: all of checkout/ when this run creates it.
+made_here="$CHECKOUT"
+[ -e "$CHECKOUT" ] && made_here="$CHECKOUT/.git"
 git init -q "$CHECKOUT"
 (
     cd "$CHECKOUT"
@@ -38,20 +49,19 @@ git init -q "$CHECKOUT"
     git remote add origin "$UPSTREAM_URL"
     git remote add mirror "$MIRROR_URL"
     # Fetch just the pinned commit (GitHub allows fetching a reachable SHA):
-    # upstream first, then the mirror. GIT_TERMINAL_PROMPT=0 makes a repository
-    # that is gone fail at once instead of asking for a user name.
-    if ! GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "$PIN_SHA"; then
+    # upstream first, then the mirror.
+    if ! git fetch --depth 1 origin "$PIN_SHA"; then
         echo "fetch.sh: upstream did not provide $PIN_SHA — trying the mirror $MIRROR_URL ..." >&2
-        if ! GIT_TERMINAL_PROMPT=0 git fetch --depth 1 mirror "$PIN_SHA"; then
+        if ! git fetch --depth 1 mirror "$PIN_SHA"; then
             echo "fetch.sh: neither the upstream nor the mirror has $PIN_SHA." >&2
             exit 1
         fi
     fi
     git checkout -q FETCH_HEAD
 ) || {
-    # Leave no half-made repository behind: the guard above treats a checkout
-    # with a .git as already fetched.
-    rm -rf "$CHECKOUT/.git"
+    # Leave no half-made checkout behind: the guard above treats one with a .git as
+    # already fetched, and tools/build-books.sh fetches only when there is none.
+    rm -rf "$made_here"
     exit 1
 }
 echo "fetch.sh: done. Next: ./apply.sh, then make dist."

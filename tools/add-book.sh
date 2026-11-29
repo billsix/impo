@@ -12,6 +12,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." # tools/ -> repo root
 
+# Never ask for credentials: every repository read here is public, and one that is
+# gone should fail at once. GIT_ASKPASS= also turns off core.askPass and SSH_ASKPASS;
+# the empty credential.helper clears the helper list.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 [ "$#" -eq 2 ] || {
     echo 'usage: tools/add-book.sh <name> "<Title>"' >&2
     exit 2
@@ -29,12 +35,12 @@ upstream="https://github.com/openstax/$name"
 }
 # With ADD_BOOK_PIN set (used to compare the templates with an existing folder) the
 # upstream is not asked.
-pin="${ADD_BOOK_PIN:-$(GIT_TERMINAL_PROMPT=0 git ls-remote "$upstream" HEAD | cut -f1)}"
+pin="${ADD_BOOK_PIN:-$(git ls-remote "$upstream" HEAD | cut -f1)}"
 [ -n "$pin" ] || {
     echo "add-book.sh: $upstream did not answer." >&2
     exit 1
 }
-branch="$(GIT_TERMINAL_PROMPT=0 git ls-remote --symref "$upstream" HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')"
+branch="$(git ls-remote --symref "$upstream" HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')"
 licence_text="$(curl -fsS -A generic-client "https://raw.githubusercontent.com/openstax/$name/${branch:-main}/LICENSE")" || licence_text=""
 # The first non-blank line names the licence; some LICENSE files start with a blank line
 # or carry Windows line endings.

@@ -22,6 +22,13 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1 # tools/ -> repo root
 
+# git for the reads that need no account: never asks for credentials, so a repository
+# that is gone fails at once. The empty GIT_ASKPASS also turns off core.askPass and
+# SSH_ASKPASS. The push below is plain git, which may ask.
+anonymous_git() {
+    GIT_TERMINAL_PROMPT=0 GIT_ASKPASS='' git -c credential.helper= "$@"
+}
+
 mode="${1:-}"
 [ "$#" -gt 0 ] && shift
 case "$mode" in
@@ -59,12 +66,12 @@ for folder in "${folders[@]}"; do
         clone="${MIRROR_DIR:-$HOME/openstax-mirrors}/$name.git"
         if [ ! -d "$clone" ]; then
             mkdir -p "$(dirname "$clone")"
-            GIT_TERMINAL_PROMPT=0 git clone --quiet --mirror "$upstream" "$clone" || {
+            anonymous_git clone --quiet --mirror "$upstream" "$clone" || {
                 echo "$name: upstream gone and no clone at $clone — put a full clone there and re-run"
                 status=1
                 continue
             }
-        elif ! GIT_TERMINAL_PROMPT=0 git -C "$clone" fetch --quiet "$upstream" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'; then
+        elif ! anonymous_git -C "$clone" fetch --quiet "$upstream" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'; then
             echo "$name: upstream did not answer; pushing the clone as it is"
         fi
         if ! git -C "$clone" cat-file -e "$pin^{commit}" 2>/dev/null; then
@@ -72,7 +79,7 @@ for folder in "${folders[@]}"; do
             status=1
             continue
         fi
-        if [ "${CREATE:-0}" = 1 ] && ! GIT_TERMINAL_PROMPT=0 git ls-remote "$mirror" >/dev/null 2>&1; then
+        if [ "${CREATE:-0}" = 1 ] && ! anonymous_git ls-remote "$mirror" >/dev/null 2>&1; then
             gh repo create "${mirror#https://github.com/}" --public \
                 --description "Unmodified mirror of ${upstream#https://github.com/}; see its LICENSE" || status=1
         fi
@@ -93,7 +100,7 @@ for folder in "${folders[@]}"; do
     # Both modes end by asking the mirror itself for the pin, the way fetch.sh will.
     probe="$(mktemp -d)"
     git init --quiet --bare "$probe"
-    if GIT_TERMINAL_PROMPT=0 git -C "$probe" fetch --quiet --depth 1 "$mirror" "$pin" 2>/dev/null; then
+    if anonymous_git -C "$probe" fetch --quiet --depth 1 "$mirror" "$pin" 2>/dev/null; then
         echo "$name: mirror holds the pin ${pin:0:8}"
     else
         echo "$name: MIRROR MISSING OR LACKS THE PIN ${pin:0:8} ($mirror)"

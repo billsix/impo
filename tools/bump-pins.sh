@@ -7,13 +7,19 @@
 set -uo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 
+# Never ask for credentials: every repository read here is public, and one that is
+# gone should fail at once. GIT_ASKPASS= also turns off core.askPass and SSH_ASKPASS;
+# the empty credential.helper clears the helper list.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 status=0
 for book in "$@"; do
     fetch_script="openstax/osbooks-$book/fetch.sh"
     checkout="openstax/osbooks-$book/checkout"
     upstream_url="$(grep -m1 '^UPSTREAM_URL=' "$fetch_script" | cut -d= -f2)"
     old_pin="$(grep -m1 '^PIN_SHA=' "$fetch_script" | cut -d= -f2)"
-    new_pin="$(GIT_TERMINAL_PROMPT=0 git ls-remote "$upstream_url" HEAD | cut -f1)"
+    new_pin="$(git ls-remote "$upstream_url" HEAD | cut -f1)"
     if [ -z "$new_pin" ]; then
         echo "$book: upstream did not answer ($upstream_url)"
         status=1
