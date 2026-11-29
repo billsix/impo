@@ -1,76 +1,53 @@
-# Make the licence statements in `study/` match the source books
+# The licence statements in `study/` match the source books
 
-**Status:** in progress — approved 2026-11-29
-**Priority:** 3 (wrong licence text in generated output; matters as soon as any of it is handed out)
-**Difficulty:** 3 (sixteen lines in thirteen files, one shared lookup and its tests)
-**Created:** 2026-11-29 (William Emerison Six <billsix@gmail.com>)
+**Done 2026-11-29** (agent. Found the same day while reading the archived tasks; approved by William Emerison
+Six <billsix@gmail.com>, 2026-11-29: "do all three").
 
-## BLUF
+## What was wrong
 
-`study/` says the OpenStax material it uses is CC BY 4.0. The books it uses are CC BY-NC-SA 4.0, so the
-generated notebooks omit the NonCommercial and ShareAlike terms. Done means every licence statement in
-`study/` names the licence its source book declares, the generators look it up in one place (a book with
-no known licence is an error), and `make -C study test` passes.
+`study/` was written 2026-11-21, when impo's docs called OpenStax content CC BY 4.0, and the correction of
+2026-11-26 (`tasks/openstax-books-buildable-forever-source-backup-and-licences.md`) did not touch it. Sixteen
+lines in thirteen files said CC BY 4.0, three of the files being generators whose notebooks, cliff notes and
+tests repeated it. The collection XML of all eight books in `crossbook.BOOKS`, read at their pins on
+2026-11-29, declares CC BY-NC-SA 4.0.
 
-## Context
+## Decision (William Emerison Six <billsix@gmail.com>, 2026-11-29)
 
-- **Read first:** `study/CLAUDE.md` ("Contracts", Licensing); `tasks/reference/openstax/book-inventory.md`
-  ("Licences", the per-book table); "License" in the root `CLAUDE.md`.
-- **Why it is wrong:** `study/` was written 2026-11-21, when impo's docs called OpenStax content CC BY 4.0.
-  The correction of 2026-11-26 (`tasks/openstax-books-buildable-forever-source-backup-and-licences.md`)
-  did not touch `study/`. Found 2026-11-29 while reading the archived tasks.
-- **The books:** Prealgebra 2e, Elementary Algebra 2e and Intermediate Algebra 2e are in
-  `osbooks-prealgebra-bundle`. The inventory lists that bundle, `osbooks-college-algebra-bundle` and
-  `osbooks-calculus-bundle`, which together hold every book in `crossbook.BOOKS`, as CC BY-NC-SA 4.0. The
-  inventory was read for this task; the collection XML was not (that checkout is not on this machine).
-- **How the toolchain does it:** `licence_from_url` and `LICENCES` in
-  `openstax/tooling/tools/cnxml2tex/convert.py` read the licence a collection declares and raise on an
-  unknown one. `crossbook.BOOKS` (`openstax/tooling/tools/cnxml2tex/crossbook.py`), which
-  `study/tools/studytex.py` imports, holds only a slug and a title per book.
-- **Constraint:** tests and cliff notes build without any book checkout, so a lookup that reads the
-  collection XML cannot serve them; only the notebooks need a converted book.
-- No `study/tests/` file asserts licence text, and neither the bank's JSON nor the quiz contains it.
-  Generated output is git-ignored, so old copies have to be regenerated.
+The cliff-notes PDFs as a whole are offered under CC BY-NC-SA 4.0, with the newly written examples and
+practice problems also available under MIT (the cautious reading; not legal advice).
 
-The statements, from `git grep -nE "CC[ -]BY|creativecommons" -- study` (2026-11-29):
+## What changed
 
-| File | What it is |
-|---|---|
-| `study/tools/notebooks.py` (the notebook header; the module docstring) | **generated output**: restates OpenStax exercises |
-| `study/tools/cliffnotes.py`, `guide_tex` (two lines) | **generated output**: rules summarize a book's chapters |
-| `study/tools/literacy.py`, `LICENSE_NOTE` | **generated output**: review pointers that cite books |
-| `study/bank/{prealgebra,algebra-1,algebra-2,geometry}.toml` | header comments |
-| `study/cliffnotes/{prealgebra,algebra-1,algebra-2,geometry}.toml` | header comments |
-| `study/CLAUDE.md` (two lines), `study/README.md` | docs |
+- **`BOOK_LICENCES` and `book_licence`** in `openstax/tooling/tools/cnxml2tex/crossbook.py` record the licence
+  per book code. It is written down, not read from the XML, because tests and cliff notes build without the
+  books' checkouts. A code with none recorded raises `KeyError`, and a test requires the two tables to name
+  the same books.
+- **`openstax/tooling/tools/cnxml2tex/licences.py`** (new) holds `LICENCES` and `licence_from_url`, moved from
+  `convert.py`, which imports `crossbook.py` and so could not be imported by it.
+- **`study/tools/notebooks.py`** names the book's licence, says the exercises were adapted, and says the
+  notebook is under the same licence. **`study/tools/cliffnotes.py`** states the decision above; a guide names
+  its book's code in a new `book` field, and a guide with only one of `book` and `based_on` fails the check.
+  **`study/tools/literacy.py`** lists the licences of the books its review pointers cite.
+- The TOML header comments, `study/CLAUDE.md` and `study/README.md`.
+- Three tests in `study/tests/test_study.py`, one in the toolchain's `test_crossbook.py`, and doctests.
 
-## Goal
+## Verification (2026-11-29, nested)
 
-Every PDF, notebook and document `study/` holds or produces states the licence of the book it draws on, and
-a book added later cannot inherit a wrong statement from a hardcoded string.
+- `make -C study test`: exit 0, 24 tests, every bank and guide 0 problems.
+- `make -C openstax/tooling type-check`: exit 0, 83 tests.
+- `tools/compare-converter-output.sh` over the three fetched books (Additive Manufacturing, Algebra 1, the
+  Prealgebra bundle): 1,294 files, 0 differ.
+- `make -C study literacy-tests cliff-notes` and the Prealgebra 2e notebooks rebuilt: 60 notebooks, all
+  executed, 15 answer-key mismatches as before. Read: the prealgebra and geometry guides' opening notes, the
+  closing notes of a test and a key, and one notebook's header. Searching the generated `.tex`, `.py` and
+  `.ipynb` files found no CC BY 4.0 claim.
 
-## Plan
+## Left as it is
 
-- [ ] Confirm the licence of each book in `crossbook.BOOKS` from its collection XML (fetch the three bundles
-      or read them at the pin).
-- [ ] Put the licence per book in one place that needs no checkout and that `study/tools/` can import
-      (proposed: beside `crossbook.BOOKS`), reusing the names and URLs in `LICENCES`; raise on an unknown
-      book. `crossbook.py` is shared toolchain, so also run `make -C openstax/tooling type-check`.
-- [ ] Use it in `notebooks.py` (per book), `cliffnotes.py` (per guide: `based_on` is free text, so a guide
-      needs a book code) and `literacy.py` (its note covers several books).
-- [ ] Say in each notebook that the restated exercises were adapted, and name the licence the notebook
-      itself carries.
-- [ ] Correct the TOML comments, `study/CLAUDE.md` and `study/README.md`.
-- [ ] Test that a notebook header and a cliff-notes guide name the source book's licence and that an unknown
-      book raises.
-- [ ] Verify: `make -C study test`; regenerate the literacy tests, the cliff notes and the Prealgebra
-      notebooks and read one of each; the `git grep` above finds no CC BY 4.0 claim about a CC BY-NC-SA book.
+- Copies generated before this date still carry the old text.
+- The archived 2026-11-21 study records say CC BY 4.0, as was built then.
+- Nothing compares `BOOK_LICENCES` with the XML when a pin moves; `openstax/CLAUDE.md` says to re-read it.
 
-## Notes / decisions
+## Recorded
 
-- The archived 2026-11-21 study records also say CC BY 4.0. They record what was built then, and this
-  task leaves them alone.
-
-## Decisions (William Emerison Six <billsix@gmail.com>, 2026-11-29)
-
-1. The cliff-notes PDFs as a whole are offered under CC BY-NC-SA 4.0, with the newly written examples and
-   practice problems still MIT: **yes** (the cautious reading; not legal advice).
+`study/CLAUDE.md` ("Contracts", Licensing), `openstax/CLAUDE.md` ("The shared toolchain"), `study/README.md`.
