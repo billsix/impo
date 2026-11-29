@@ -57,7 +57,8 @@ class Guide:
 
     subject: str
     title: str
-    based_on: str
+    book: str  # code of the book it follows (crossbook.BOOKS), or empty
+    based_on: str  # that book's citation, as LaTeX
     chapters: list[Chapter]
 
 
@@ -80,6 +81,7 @@ def load(subject: str) -> Guide:
     return Guide(
         subject=subject,
         title=raw["title"],
+        book=raw.get("book", ""),
         based_on=raw.get("based_on", ""),
         chapters=[
             Chapter(
@@ -113,8 +115,13 @@ def as_question(item: Problem) -> bank.Question:
 
 
 def check(guide: Guide) -> list[str]:
-    """Every item whose `compute` differs from its `answer` (empty = all good)."""
+    """Every item whose `compute` differs from its `answer`, and a source book that is
+    half named or has no recorded licence (empty = all good)."""
     problems: list[str] = []
+    if bool(guide.book) != bool(guide.based_on):
+        problems.append("a guide needs both book and based_on, or neither")
+    if guide.book and guide.book not in studytex.crossbook.BOOK_LICENCES:
+        problems.append("no licence is recorded for book %r" % guide.book)
     number: int
     chapter: Chapter
     for number, chapter in enumerate(guide.chapters, start=1):
@@ -183,23 +190,32 @@ def chapter_tex(number: int, chapter: Chapter) -> str:
     return "".join(parts)
 
 
+def licence_note(guide: Guide) -> str:
+    """LaTeX naming the book a guide follows, and the licence of the guide and its parts."""
+    if not guide.book:
+        return (
+            "Written for impo (\\url{https://github.com/billsix/impo}, MIT); every answer is "
+            "checked by computer (sympy)."
+        )
+    short_name: str
+    url: str
+    _, short_name, url = studytex.crossbook.book_licence(guide.book)
+    return (
+        "Rules summarize, and the chapters follow, %s, licensed %s (\\url{%s}); this guide as a "
+        "whole is under the same licence. The examples and practice problems were written for "
+        "impo (\\url{https://github.com/billsix/impo}) and are also available under the MIT "
+        "license; every answer is checked by computer (sympy)." % (guide.based_on, short_name, url)
+    )
+
+
 def guide_tex(guide: Guide) -> str:
     """The whole guide."""
-    note: str = (
-        "Rules summarize, and the chapters follow, %s, licensed CC BY 4.0 "
-        "(\\url{https://creativecommons.org/licenses/by/4.0/}). The examples and practice "
-        "problems were written for impo (\\url{https://github.com/billsix/impo}, MIT); every "
-        "answer is checked by computer (sympy)." % guide.based_on
-        if guide.based_on
-        else "Written for impo (\\url{https://github.com/billsix/impo}, MIT); every answer is "
-        "checked by computer (sympy)."
-    )
     return "".join(
         [
             studytex.preamble(
                 guide.title, "rules, worked examples and practice, chapter by chapter"
             ),
-            "{\\small %s\\par}\n\\tableofcontents*\n" % note,
+            "{\\small %s\\par}\n\\tableofcontents*\n" % licence_note(guide),
             *(chapter_tex(i, c) for i, c in enumerate(guide.chapters, start=1)),
             "\\end{document}\n",
         ]

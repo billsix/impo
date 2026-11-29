@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import dataclasses
 
+import pytest
+
 import bank
 import cliffnotes
 import literacy
+import notebooks
+import studytex
 
 
 def make_question(**changes: object) -> bank.Question:
@@ -103,6 +107,30 @@ def test_literacy_numbering_puts_part_a_first() -> None:
 def test_cliffnotes_check_catches_a_wrong_answer() -> None:
     item: cliffnotes.Problem = cliffnotes.Problem("p", "", "2 + 2", "5", "", "value")
     guide: cliffnotes.Guide = cliffnotes.Guide(
-        "t", "T", "", [cliffnotes.Chapter("C", [], ["r"], [item], [item])]
+        "t", "T", "", "", [cliffnotes.Chapter("C", [], ["r"], [item], [item])]
     )
     assert len(cliffnotes.check(guide)) == 2
+
+
+def test_generated_documents_name_the_source_books_licence() -> None:
+    short_name: str
+    url: str
+    _, short_name, url = studytex.crossbook.book_licence("PA")
+    assert short_name in notebooks.attribution("PA") and url in notebooks.attribution("PA")
+    guide: str = cliffnotes.guide_tex(cliffnotes.load("prealgebra"))
+    assert short_name in guide and url in guide
+    assert short_name in literacy.test_tex(bank.load("prealgebra"))
+
+
+def test_a_book_with_no_recorded_licence_is_an_error() -> None:
+    with pytest.raises(KeyError):
+        notebooks.attribution("ZZ")
+    guide: cliffnotes.Guide = dataclasses.replace(cliffnotes.load("prealgebra"), book="ZZ")
+    assert any("no licence" in p for p in cliffnotes.check(guide))
+    with pytest.raises(KeyError):
+        cliffnotes.guide_tex(guide)
+
+
+def test_a_guide_names_its_book_and_citation_together() -> None:
+    guide: cliffnotes.Guide = dataclasses.replace(cliffnotes.load("prealgebra"), book="")
+    assert any("both book and based_on" in p for p in cliffnotes.check(guide))

@@ -1,11 +1,12 @@
 # Prealgebra cliff notes (source). One [[chapters]] entry per chapter of
-# OpenStax Prealgebra 2e, whose structure this follows (CC BY 4.0, attribution in
-# the generated PDF). Rules are summaries; examples and practice problems are
-# written for impo (MIT). Every `compute` must equal its `answer` (sympy),
-# checked by study/tools/cliffnotes.py.
+# OpenStax Prealgebra 2e, whose structure this follows (the generated PDF carries
+# the attribution and the book's licence). Rules are summaries; examples and
+# practice problems are written for impo (MIT). Every `compute` must equal its
+# `answer` (sympy), checked by study/tools/cliffnotes.py.
 
 subject = "prealgebra"
 title = "Prealgebra Cliff Notes"
+book = "PA"
 based_on = "OpenStax \\emph{Prealgebra 2e} (Marecek, Anthony-Smith and Honeycutt Mathis), \\url{https://openstax.org/details/books/prealgebra-2e}"
 
 [[chapters]]

@@ -32,6 +32,8 @@ import re
 import sys
 from typing import TypeAlias
 
+import licences
+
 # (book code, official section number), e.g. ("IA", "8.2").
 SectionRef: TypeAlias = tuple[str, str]
 # One prerequisites.txt line: the source section and its target sections.
@@ -52,6 +54,20 @@ BOOKS: dict[str, tuple[str, str]] = {
     "C1": ("calculus-volume-1", "Calculus Volume 1"),
     "C2": ("calculus-volume-2", "Calculus Volume 2"),
     "C3": ("calculus-volume-3", "Calculus Volume 3"),
+}
+
+# Book code -> the licence its collection XML declares (a key of licences.LICENCES).
+# Written down here because study/ builds without the books' checkouts; re-read it
+# when a pin moves.
+BOOK_LICENCES: dict[str, str] = {
+    "PA": "by-nc-sa/4.0",
+    "EA": "by-nc-sa/4.0",
+    "IA": "by-nc-sa/4.0",
+    "CA": "by-nc-sa/4.0",
+    "PC": "by-nc-sa/4.0",
+    "C1": "by-nc-sa/4.0",
+    "C2": "by-nc-sa/4.0",
+    "C3": "by-nc-sa/4.0",
 }
 
 # "(IA 8.2.1)" or "(IA 8.2)": chapter and section are the link target; an
@@ -79,6 +95,17 @@ def latex_text(text: str) -> str:
     'Cost \\\\& 5\\\\% off\\\\_x'
     """
     return "".join(LATEX_SPECIALS.get(character, character) for character in text)
+
+
+def book_licence(code: str) -> tuple[str, str, str]:
+    """The (full name, short name, URL) of the licence a book is under.
+
+    A book with no recorded licence is an error (KeyError), never a guess.
+
+    >>> book_licence("PA")[1]
+    'CC BY-NC-SA 4.0'
+    """
+    return licences.LICENCES[BOOK_LICENCES[code]]
 
 
 @functools.cache

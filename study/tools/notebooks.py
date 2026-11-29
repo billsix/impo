@@ -6,7 +6,8 @@ For a book (problems.py lists the extractable ones) this writes, under
 (`<x.y>.py`, converted to `.ipynb` and executed by entrypoint/build-notebooks.sh):
 
 - a header naming the section, linking its page on the published site, and
-  carrying the OpenStax CC BY 4.0 attribution (the problems are restated from it);
+  carrying the OpenStax attribution and the book's licence, which the notebook is
+  under too (the problems are restated from the book);
 - per exercise, a markdown cell restating it (LaTeX turned into notebook Markdown
   by pandoc, figures linked from the book's checkout) with the book's answer when
   it has one, then a code cell that runs `solver.attempt` on it -- sympy solves the
@@ -92,6 +93,21 @@ def commented(markdown: str) -> str:
     return "\n".join(("# " + line).rstrip() for line in markdown.splitlines())
 
 
+def attribution(code: str) -> str:
+    """The Markdown sentence naming the exercises' source and the notebook's licence.
+
+    >>> print(attribution("PA"))  # doctest: +ELLIPSIS
+    The exercises are from OpenStax, *Prealgebra 2e* (https://openstax.org), licensed [CC BY-NC-SA 4.0](...
+    """
+    licence: str = "[%s](%s)" % studytex.crossbook.book_licence(code)[1:]
+    return (
+        "The exercises are from OpenStax, *%s* (https://openstax.org), licensed %s. "
+        "impo (github.com/billsix/impo) adapted them: restated, with computed answers "
+        "and checks added. This notebook is under the same licence, %s."
+        % (studytex.crossbook.BOOKS[code][1], licence, licence)
+    )
+
+
 def notebook_text(section: problems.Section, media: str) -> str:
     """One section's notebook, as jupytext percent-format Python."""
     code: str = problems.BOOK_CODES[section.book]
@@ -114,10 +130,7 @@ def notebook_text(section: problems.Section, media: str) -> str:
             "answers the odd-numbered exercises). Statuses: **checked** (matches the book), "
             "**mismatch** (differs: review it), **computed** (no book answer: unchecked until "
             "reviewed), **manual** (restated only: a person solves it).\n\n"
-            "The exercises are from OpenStax, *%s*, licensed "
-            "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) "
-            "(https://openstax.org); restated here by impo (github.com/billsix/impo)."
-            % (title, url, studytex.crossbook.BOOKS[code][1])
+            "%s" % (title, url, attribution(code))
         ),
         "# %%\nimport json\n\nimport nbplot\nimport solver\n\nstatuses: dict[str, str] = {}\n",
     ]

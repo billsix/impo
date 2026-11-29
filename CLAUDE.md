@@ -66,6 +66,10 @@ folder. Two book families exist, plus the `study/` family of material built from
   `impo-openstax-toolchain`, so the tar is the same from each) and keep the
   tar: the image is the build's last outside dependency. Algebra 1's mirror exists (2026-11-27); the
   others are tracked in `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`.
+- **Nothing `make books` runs may ask for credentials** (William Emerison Six <billsix@gmail.com>, 2026-11-29).
+  Everything fetched is public; GitHub answers a request for a repository that is gone with a login
+  challenge, and `GIT_TERMINAL_PROMPT=0` alone does not stop a desktop's password window. A script that
+  fetches copies the settings block in `tools/book-template/fetch.sh`; only a push may ask.
 - **Unsigned commits in checkouts are authorized/automated.** The maintainer's gitconfig enables commit
   signing, which fails in the sandbox; each `fetch.sh` sets `commit.gpgsign false` in the checkout it
   manages (never globally). These commits are scaffolding; the durable product is impo's own files.

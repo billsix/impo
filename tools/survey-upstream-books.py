@@ -145,10 +145,11 @@ def repositories() -> list[dict[str, object]]:
 def answers(url: str) -> bool:
     """True when a git repository answers at the URL without asking for credentials."""
     listed: subprocess.CompletedProcess[str] = subprocess.run(
-        ["git", "ls-remote", url, "HEAD"],
+        ["git", "-c", "credential.helper=", "ls-remote", url, "HEAD"],
         capture_output=True,
         text=True,
-        env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+        # The empty GIT_ASKPASS also turns off core.askPass and SSH_ASKPASS.
+        env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=""),
         check=False,
     )
     return listed.returncode == 0 and bool(listed.stdout.strip())

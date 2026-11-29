@@ -18,6 +18,14 @@ UPSTREAM_URL=https://github.com/billsix/differentialEquationsTrench
 
 CHECKOUT=checkout
 
+# Never ask for credentials: everything fetched here is public, and GitHub answers
+# a request for a repository that is gone with a login challenge. These turn off
+# the terminal prompt, the askpass programs (the empty GIT_ASKPASS overrides
+# core.askPass and SSH_ASKPASS) and the credential helpers (the empty value clears
+# the list), so such a fetch fails at once.
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+
 if [ -e "$CHECKOUT/.git" ]; then
     echo "fetch.sh: $CHECKOUT/ already exists — leaving it untouched."
     echo "          (delete it and re-run to refetch at $PIN_SHA)"
@@ -25,6 +33,9 @@ if [ -e "$CHECKOUT/.git" ]; then
 fi
 
 echo "fetch.sh: fetching $UPSTREAM_URL @ $PIN_SHA -> $CHECKOUT/ ..."
+# What to remove if the fetch fails: all of checkout/ when this run creates it.
+made_here="$CHECKOUT"
+[ -e "$CHECKOUT" ] && made_here="$CHECKOUT/.git"
 git init -q "$CHECKOUT"
 (
     cd "$CHECKOUT"
@@ -33,7 +44,13 @@ git init -q "$CHECKOUT"
     git config commit.gpgsign false
     git remote add origin "$UPSTREAM_URL"
     # Fetch just the pinned commit (GitHub allows fetching a reachable SHA).
-    git fetch --depth 1 origin "$PIN_SHA"
-    git checkout -q FETCH_HEAD
-)
+    # Chained with &&, because `set -e` does not apply before the || below.
+    git fetch --depth 1 origin "$PIN_SHA" &&
+        git checkout -q FETCH_HEAD
+) || {
+    # Leave no half-made checkout behind: the guard above treats one with a .git as
+    # already fetched, and tools/build-books.sh fetches only when there is none.
+    rm -rf "$made_here"
+    exit 1
+}
 echo "fetch.sh: done. Next: ./apply.sh, then make pdf."

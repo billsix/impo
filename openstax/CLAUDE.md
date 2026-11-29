@@ -80,7 +80,10 @@ The two layers have two different owners, and imps must not blur them:
 - `fetch.sh` — fetch the pinned OpenStax content into `checkout/` (gitignored). `UPSTREAM_URL`,
   `MIRROR_URL` (the maintainer's public backup, tried when the upstream does not provide the pin) and
   `PIN_SHA` live here; the pin is the upstream default-branch head at the last sync, or at the day the
-  book was added. Sets `commit.gpgsign false` in the checkout (sandbox signing fails). Idempotent.
+  book was added. Sets `commit.gpgsign false` in the checkout (sandbox signing fails). Never asks for credentials (it turns
+  off git's terminal prompt, askpass programs and credential helpers), and removes the `checkout/` it made
+  when the fetch fails. Idempotent. The script is `tools/book-template/fetch.sh` filled in; `tools/fill-book-folders.py`
+  does not rewrite it, so a change to it is applied to every folder by a one-off script.
 - `apply.sh` — overlay `../tooling/` onto `checkout/` (the "apply" step; see above). Guarded/idempotent.
   The Makefile runs it before every build (`make convert`/`pdf`/`html`/`epub`/`dist`, and `format`, `test`,
   `fetch-exercises`, `shell`), so a toolchain edit cannot miss a build. It copies only what differs and
@@ -117,6 +120,9 @@ Book-agnostic; the book is always mounted at the fixed path **`/book`** so nothi
   (`crossbook/prerequisites.txt`); targets resolve through the committed page index `crossbook/index/<book>.json`
   (written by `crossbook_index.py` from built sitemaps, OpenStax's own section numbers). Absolute URLs on the
   published site; `html.sh` makes them relative. Read `tasks/reference/tooling/cross-book-links.md` first.
+  `BOOK_LICENCES` records each listed book's licence for `study/`, which builds without the books' checkouts;
+  re-read it when a pin moves.
+- `tools/cnxml2tex/licences.py` — the licences collections declare (names and URLs), used by `convert.py` and `crossbook.py`.
 - `tools/pandoc/` — the HTML/EPUB leg: `xref.lua` (cross-ref → numbered link rewrite), `preprocess.py`,
   `chunked-template.html` + `osbook-web.css` (the Furo-style layout), plus the web-edition nav — `build_nav.py`
   (injects the collapsible book TOC into each page at build time, from `sitemap.json`) and `osbook-web.js`
