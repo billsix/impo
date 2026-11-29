@@ -8,7 +8,7 @@
 
 | Book | Collection | Shape | PDF | Web pages |
 |---|---|---|---|---|
-| *Life, Liberty, and the Pursuit of Happiness* | `life-liberty-and-pursuit-happiness` | 532 modules in 16 chapters grouped into 8 units by period, from "1491–1763" to "1980–Present"; two levels of nesting | 2 pages | 26 |
+| *Life, Liberty, and the Pursuit of Happiness* | `life-liberty-and-pursuit-happiness` | 532 modules in 16 chapters grouped into 8 units by period, from "1491–1763" to "1980–Present"; two levels of nesting | 3,360 pages (rebuilt later on 2026-11-27) | 26 |
 
 - **Licence:** CC BY 4.0 (collection XML and the upstream `LICENSE`); the built PDF states it.
 - **Figures:** raster only (893 files, 331 MB); no SVG.

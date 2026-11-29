@@ -8,7 +8,7 @@
 
 | Book | Collection | Shape | PDF | Web pages |
 |---|---|---|---|---|
-| *Introduction to Behavioral Neuroscience* | `introduction-behavioral-neuroscience` | 106 modules in 19 chapters; one level of nesting | 1 pages | 127 |
+| *Introduction to Behavioral Neuroscience* | `introduction-behavioral-neuroscience` | 106 modules in 19 chapters; one level of nesting | 1,125 pages (rebuilt later on 2026-11-27) | 127 |
 
 - **Licence:** CC BY-NC-SA 4.0 (collection XML and the upstream `LICENSE`); the built PDF states it.
 - **Figures:** raster only (541 files, 310 MB); no SVG. One file name holds an en dash (`Image-12.04_Stress–critical-periods.png`).
