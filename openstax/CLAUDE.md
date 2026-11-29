@@ -60,7 +60,7 @@ The two layers have two different owners, and imps must not blur them:
   docs said "CC BY 4.0" for all of it, which was wrong. The module files carry no licence metadata of their
   own, so a copy of the XML without its collection file and `LICENSE` is unmarked.
 - **A built book is an adaptation and carries its source's licence.** The converter reads the licence from
-  the collection XML (`licence_from_url` in `tools/cnxml2tex/convert.py`) and states it twice in every
+  the collection XML (`licence_from_url` in `tools/cnxml2tex/licences.py`) and states it twice in every
   edition: on the class's licence page (`\setOSbooklicense`) and in the "About This Edition" colophon. A
   collection that declares no licence the converter knows fails the conversion.
 - **Exercise caches:** each exercise's JSON names its copyright holders (Rice University in every file
