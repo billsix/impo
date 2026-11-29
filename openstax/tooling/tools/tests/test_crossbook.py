@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 
 import crossbook
+import pytest
 import site_files
 
 
@@ -13,6 +14,13 @@ def test_every_prerequisite_resolves() -> None:
         crossbook.review_lines()
     )  # raises KeyError on a bad code or section
     assert len(lines) == len(crossbook.entries()) > 0
+
+
+def test_every_book_has_a_known_licence() -> None:
+    assert crossbook.BOOK_LICENCES.keys() == crossbook.BOOKS.keys()
+    assert all(crossbook.book_licence(code) for code in crossbook.BOOKS)
+    with pytest.raises(KeyError):
+        crossbook.book_licence("ZZ")
 
 
 def test_boxes_never_point_at_their_own_module() -> None:

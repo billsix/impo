@@ -29,11 +29,28 @@ LETTERS: str = "ABCDEFGH"
 # Score bands, as a fraction of a strand's points.
 SOLID: float = 0.8
 SHAKY: float = 0.5
-LICENSE_NOTE: str = (
-    "Questions written for impo (\\url{https://github.com/billsix/impo}), MIT license; "
-    "every answer is checked by computer (sympy). Review pointers cite OpenStax "
-    "textbooks (CC BY 4.0, \\url{https://openstax.org})."
-)
+
+
+def license_note(subject: bank.Subject) -> str:
+    """LaTeX naming the questions' licence and those of the books the review pointers cite."""
+    cited: list[str] = sorted(
+        {
+            studytex.crossbook.book_licence(found.group(1))[1]
+            for strand in subject.strands
+            for pointer in strand.review
+            if (found := studytex.SECTION_POINTER.match(pointer)) is not None
+            and found.group(1) in studytex.crossbook.BOOKS
+        }
+    )
+    return (
+        "Questions written for impo (\\url{https://github.com/billsix/impo}), MIT license; "
+        "every answer is checked by computer (sympy)."
+    ) + (
+        " Review pointers cite OpenStax textbooks (%s, \\url{https://openstax.org})."
+        % ", ".join(cited)
+        if cited
+        else ""
+    )
 
 
 def numbered(subject: bank.Subject) -> list[bank.Question]:
@@ -86,7 +103,7 @@ def test_tex(subject: bank.Subject) -> str:
     for question in order[count_a:]:
         parts.append("\\item %s\\par\\vspace{5.5cm}\n" % question.stem)
     parts.append("\\end{enumerate}\n")
-    parts.append(studytex.footer(LICENSE_NOTE))
+    parts.append(studytex.footer(license_note(subject)))
     return "".join(parts)
 
 
@@ -109,7 +126,7 @@ def key_tex(subject: bank.Subject) -> str:
             "\\item \\textbf{Answer:} %s\\par\n{\\small %s}\\par\n" % (answer, question.solution)
         )
     parts.append("\\end{enumerate}\n")
-    parts.append(studytex.footer(LICENSE_NOTE))
+    parts.append(studytex.footer(license_note(subject)))
     return "".join(parts)
 
 
@@ -142,7 +159,7 @@ def scoring_tex(subject: bank.Subject) -> str:
             "$\\square$ solid\\quad $\\square$ shaky\\quad $\\square$ not yet\\par\n"
             "{\\small Review: %s}\\par\n" % (strand.name, questions, possible, reviews)
         )
-    parts.append(studytex.footer(LICENSE_NOTE))
+    parts.append(studytex.footer(license_note(subject)))
     return "".join(parts)
 
 

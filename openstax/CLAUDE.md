@@ -120,6 +120,9 @@ Book-agnostic; the book is always mounted at the fixed path **`/book`** so nothi
   (`crossbook/prerequisites.txt`); targets resolve through the committed page index `crossbook/index/<book>.json`
   (written by `crossbook_index.py` from built sitemaps, OpenStax's own section numbers). Absolute URLs on the
   published site; `html.sh` makes them relative. Read `tasks/reference/tooling/cross-book-links.md` first.
+  `BOOK_LICENCES` records each listed book's licence for `study/`, which builds without the books' checkouts;
+  re-read it when a pin moves.
+- `tools/cnxml2tex/licences.py` — the licences collections declare (names and URLs), used by `convert.py` and `crossbook.py`.
 - `tools/pandoc/` — the HTML/EPUB leg: `xref.lua` (cross-ref → numbered link rewrite), `preprocess.py`,
   `chunked-template.html` + `osbook-web.css` (the Furo-style layout), plus the web-edition nav — `build_nav.py`
   (injects the collapsible book TOC into each page at build time, from `sitemap.json`) and `osbook-web.js`

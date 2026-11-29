@@ -16,5 +16,6 @@ make -C quiz test && make -C quiz build     # [HOST] the quiz server (see quiz/R
 > `cd ../openstax/osbooks-prealgebra-bundle && ./fetch.sh && ./apply.sh && make convert`.
 
 Subjects: `prealgebra`, `algebra-1`, `geometry` (Common Core), `algebra-2` (= OpenStax
-Intermediate Algebra 2e). Questions and examples are MIT; material derived from OpenStax
-books is CC BY 4.0 and attributed in each output.
+Intermediate Algebra 2e). Questions and examples are MIT; a cliff-notes guide that
+follows an OpenStax book, and every problem notebook, is as a whole under that book's licence, which
+each output states (CC BY-NC-SA 4.0 for every book used so far).

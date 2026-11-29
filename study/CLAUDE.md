@@ -46,10 +46,12 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
 ## Contracts
 
 - **Licensing.** New questions, examples and practice problems are the maintainer's (MIT).
-  The cliff notes follow an OpenStax book's chapters and say so (CC BY 4.0 attribution in
-  each PDF); the notebooks restate OpenStax exercises (CC BY 4.0, attribution in each
-  notebook's header). Geometry has no OpenStax book: its strands and chapters follow the
-  Common Core high-school geometry standards.
+  The cliff notes follow an OpenStax book's chapters and the notebooks restate its exercises,
+  so each carries the attribution and, as a whole, the licence of that book (CC BY-NC-SA 4.0
+  for every book used so far). The generators look the licence up with
+  `crossbook.book_licence`; a book with none recorded is an error. Geometry has no
+  OpenStax book: its strands and chapters follow the Common Core high-school geometry
+  standards.
 - **No unchecked answer ships.** The generators refuse a subject whose bank/guide check
   fails; `make test` runs every check.
 - **Python house rules** as in `openstax/tooling`: every binding annotated (the shared
