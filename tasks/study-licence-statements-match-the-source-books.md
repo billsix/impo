@@ -1,6 +1,6 @@
 # Make the licence statements in `study/` match the source books
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — approved 2026-11-29
 **Priority:** 3 (wrong licence text in generated output; matters as soon as any of it is handed out)
 **Difficulty:** 3 (sixteen lines in thirteen files, one shared lookup and its tests)
 **Created:** 2026-11-29 (William Emerison Six <billsix@gmail.com>)
@@ -70,8 +70,7 @@ a book added later cannot inherit a wrong statement from a hardcoded string.
 - The archived 2026-11-21 study records also say CC BY 4.0. They record what was built then, and this
   task leaves them alone.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-11-29)
 
-1. Should the cliff-notes PDFs, whose rules boxes summarize OpenStax chapters, be offered as a whole under
-   CC BY-NC-SA 4.0, with the newly written examples and practice problems still MIT? Recommended: yes, the
-   cautious reading (not legal advice). The notebooks need no such decision: they restate the exercises.
+1. The cliff-notes PDFs as a whole are offered under CC BY-NC-SA 4.0, with the newly written examples and
+   practice problems still MIT: **yes** (the cautious reading; not legal advice).

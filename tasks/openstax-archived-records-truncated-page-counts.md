@@ -1,6 +1,6 @@
 # Correct two archived records whose PDF page counts were truncated
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — approved 2026-11-29
 **Priority:** 8 (cosmetic: the current docs are already right)
 **Difficulty:** 1
 **Created:** 2026-11-29 (William Emerison Six <billsix@gmail.com>)

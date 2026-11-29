@@ -1,6 +1,6 @@
 # `make books` must never ask for a GitHub user name or password
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress — approved 2026-11-29
 **Priority:** 3 (it stalls an unattended build until someone answers a dialog)
 **Difficulty:** 3 (one short environment block in 46 fetch scripts and a few tools)
 **Created:** 2026-11-29 (William Emerison Six <billsix@gmail.com>)
@@ -105,7 +105,6 @@ so running it again reports the checkout as already fetched.
 - **Not proposed: pointing Algebra 1 straight at its mirror.** It removes today's trigger only; the next
   upstream to vanish would prompt again.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-11-29)
 
-1. Should this task also fix the leftover empty `checkout/` after a failed fetch (the second defect above)?
-   Recommended: yes, it is a few lines in the same scripts.
+1. Also fix the leftover `checkout/` after a failed fetch: **yes**.
