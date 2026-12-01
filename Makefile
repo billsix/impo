@@ -38,3 +38,13 @@ publish-pages: ## [HOST] Publish the sites tools/pages-books.txt lists to gh-pag
 
 clean-output: ## Remove the collected output/ tree (book folders' own outputs are kept)
 	rm -rf output
+
+# Every `make` line in .github/workflows/, run here the way CI runs it, each
+# image built without the layer cache, then a PASS/FAIL line per job. Local only:
+# no workflow calls it. tools/ci_local.py reads the workflow files each run, so a
+# new CI job needs no change here. Run it before asking to merge; CACHED=1 reuses
+# the layer cache for a quick rerun. Rule: github.com/billsix/runClaudeInContainer
+# tasks/reference/git-workflow-conventions.md.
+.PHONY: ci-local
+ci-local: ## (local only) Run every CI job's make commands, images built fresh (CACHED=1 reuses the cache)
+	python3 tools/ci_local.py $(if $(filter 1,$(CACHED)),--cached) --skip release.yml='builds every book and publishes a GitHub Release on a tag'
