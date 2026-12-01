@@ -1,4 +1,4 @@
-# The problem-notebook image's Python packages (installed into /venv by uv,
+# The problem-notebook image's Python packages (installed into /venv by pip,
 # pinned by constraints.txt; regenerate with `make update-pins`).
 sympy==1.14.0
 antlr4-python3-runtime==4.11.1
