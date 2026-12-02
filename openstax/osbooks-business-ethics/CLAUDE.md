@@ -1,15 +1,16 @@
 # osbooks-business-ethics — OpenStax Business Ethics (impo)
 
-An impo OpenStax-family book on the shared-toolchain contract. Read the family
-doc [`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model,
-the content/copyright rules) and the shared toolchain it points at,
+An impo OpenStax-family book on the shared-toolchain contract. Read the family doc
+[`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model, the
+content/copyright rules) and the shared toolchain it points at,
 [`../tooling/`](../tooling). This file records only what is specific to *this book*.
 
 ## What lives here (thin per-book folder)
 
 No OpenStax content and no toolchain are committed — both are pulled in on demand:
 
-- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/` (gitignored).
+- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/`
+  (gitignored).
 - `apply.sh` — overlays `../tooling/` onto `checkout/` (and copies a committed
   `exercises/` cache in, if this book has one).
 - `Makefile` — builds the image from `../tooling/Dockerfile` (context `../tooling`) and
@@ -18,23 +19,28 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`37c6dbe07bd93b5ead10942092a348d60d5dfd30`**, the head of OpenStax's default branch
-when the book was added (2026-11-28). The pin moves at every sync; `fetch.sh` is the source
-of truth. Canonical upstream: `https://github.com/openstax/osbooks-business-ethics`. Fallback, tried
-automatically by `fetch.sh` when the upstream does not provide the pin:
+`fetch.sh` pins **`37c6dbe07bd93b5ead10942092a348d60d5dfd30`**, the head of OpenStax's
+default branch when the book was added (2026-11-28). The pin moves at every sync;
+`fetch.sh` is the source of truth. Canonical upstream:
+`https://github.com/openstax/osbooks-business-ethics`. Fallback, tried automatically by
+`fetch.sh` when the upstream does not provide the pin:
 `https://github.com/billsix/osbooks-business-ethics`, the maintainer's public mirror.
 
 ## The books this folder builds
 
-One collection, `business-ethics` (OpenStax *Business Ethics*): 61 modules in 11 chapters, from "Why Ethics Matter" to "Epilogue: Why Ethics Still Matter"; one level of nesting; PDF 449 pages, 74 web pages.
-Built as PDF, EPUB and HTML on 2026-11-28, the day it was added, and again that day with the exercises in.
+One collection, `business-ethics` (OpenStax *Business Ethics*): 61 modules in 11
+chapters, from "Why Ethics Matter" to "Epilogue: Why Ethics Still Matter"; one level of
+nesting; PDF 449 pages, 74 web pages. Built as PDF, EPUB and HTML on 2026-11-28, the day
+it was added, and again that day with the exercises in.
 
 - **Licence:** CC BY-NC-SA 4.0 (collection XML and upstream `LICENSE`).
 - **Exercises:** 196 embedded links to 196 exercises, all in the `#exercise/<nickname>`
-  scheme. All 196 are in the committed cache `exercises/` (no images; with its `COPYRIGHT`
-  notice), fetched by the maintainer on 2026-11-28, and are in the built book.
+  scheme. All 196 are in the committed cache `exercises/` (no images; with its
+  `COPYRIGHT` notice), fetched by the maintainer on 2026-11-28, and are in the built
+  book.
 - **Figures:** raster only (100 files, 50 MB); no SVG.
-- **Still falling back** (the converter's report): `inline:cite` (525), `inline:note` (525).
+- **Still falling back** (the converter's report): `inline:cite` (525), `inline:note`
+  (525).
 
 ## Build
 
@@ -45,14 +51,14 @@ make image        # build the shared toolchain image once
 make dist         # PDF + EPUB + chunked HTML  (convert runs as needed)
 ```
 
-`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the
-converter auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS`
-auto-applies `--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a
-normal host; threaded into every `run`, never `build`.
+`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the converter
+auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS` auto-applies
+`--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a normal host; threaded
+into every `run`, never `build`.
 
 ## Changing the toolchain
 
 Edit `../tooling/` once (shared by every book). Every build target here runs
-`./apply.sh` first, so the next `make` picks the edit up. Do not edit the
-generated LaTeX or the overlaid copies inside `checkout/` — a reconvert or a
-re-apply overwrites them.
+`./apply.sh` first, so the next `make` picks the edit up. Do not edit the generated
+LaTeX or the overlaid copies inside `checkout/` — a reconvert or a re-apply overwrites
+them.

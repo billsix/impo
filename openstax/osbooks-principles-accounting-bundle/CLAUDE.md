@@ -1,15 +1,16 @@
 # osbooks-principles-accounting-bundle — OpenStax Principles of Accounting (impo)
 
-An impo OpenStax-family book on the shared-toolchain contract. Read the family
-doc [`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model,
-the content/copyright rules) and the shared toolchain it points at,
+An impo OpenStax-family book on the shared-toolchain contract. Read the family doc
+[`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model, the
+content/copyright rules) and the shared toolchain it points at,
 [`../tooling/`](../tooling). This file records only what is specific to *this book*.
 
 ## What lives here (thin per-book folder)
 
 No OpenStax content and no toolchain are committed — both are pulled in on demand:
 
-- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/` (gitignored).
+- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/`
+  (gitignored).
 - `apply.sh` — overlays `../tooling/` onto `checkout/` (and copies a committed
   `exercises/` cache in, if this book has one).
 - `Makefile` — builds the image from `../tooling/Dockerfile` (context `../tooling`) and
@@ -18,18 +19,26 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`2165bf6454c0279c1284e19ac7febc101f7956ad`**, the head of OpenStax's default branch
-when the book was added (2026-11-28). The pin moves at every sync; `fetch.sh` is the source
-of truth. Canonical upstream: `https://github.com/openstax/osbooks-principles-accounting-bundle`. Fallback, tried
+`fetch.sh` pins **`2165bf6454c0279c1284e19ac7febc101f7956ad`**, the head of OpenStax's
+default branch when the book was added (2026-11-28). The pin moves at every sync;
+`fetch.sh` is the source of truth. Canonical upstream:
+`https://github.com/openstax/osbooks-principles-accounting-bundle`. Fallback, tried
 automatically by `fetch.sh` when the upstream does not provide the pin:
-`https://github.com/billsix/osbooks-principles-accounting-bundle`, the maintainer's public mirror.
+`https://github.com/billsix/osbooks-principles-accounting-bundle`, the maintainer's
+public mirror.
 
 ## The books this folder builds
 
 2 collections over 181 modules on disk (the books share modules):
 
-- `principles-financial-accounting` (OpenStax *Principles of Accounting, Volume 1: Financial Accounting*): 104 modules in 16 chapters, from "Role of Accounting in Society" to "Statement of Cash Flows"; one level of nesting; PDF 1,081 pages, 122 web pages.
-- `principles-managerial-accounting` (OpenStax *Principles of Accounting, Volume 2: Managerial Accounting*): 81 modules in 13 chapters, from "Accounting as a Tool for Managers" to "Sustainability Reporting"; one level of nesting; PDF 783 pages, 96 web pages.
+- `principles-financial-accounting` (OpenStax *Principles of Accounting, Volume 1:
+  Financial Accounting*): 104 modules in 16 chapters, from "Role of Accounting in
+  Society" to "Statement of Cash Flows"; one level of nesting; PDF 1,081 pages, 122 web
+  pages.
+- `principles-managerial-accounting` (OpenStax *Principles of Accounting, Volume 2:
+  Managerial Accounting*): 81 modules in 13 chapters, from "Accounting as a Tool for
+  Managers" to "Sustainability Reporting"; one level of nesting; PDF 783 pages, 96 web
+  pages.
 
 Built as PDF, EPUB and HTML on 2026-11-28, the day it was added.
 
@@ -47,14 +56,14 @@ make image        # build the shared toolchain image once
 make dist         # PDF + EPUB + chunked HTML  (convert runs as needed)
 ```
 
-`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the
-converter auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS`
-auto-applies `--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a
-normal host; threaded into every `run`, never `build`.
+`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the converter
+auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS` auto-applies
+`--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a normal host; threaded
+into every `run`, never `build`.
 
 ## Changing the toolchain
 
 Edit `../tooling/` once (shared by every book). Every build target here runs
-`./apply.sh` first, so the next `make` picks the edit up. Do not edit the
-generated LaTeX or the overlaid copies inside `checkout/` — a reconvert or a
-re-apply overwrites them.
+`./apply.sh` first, so the next `make` picks the edit up. Do not edit the generated
+LaTeX or the overlaid copies inside `checkout/` — a reconvert or a re-apply overwrites
+them.
