@@ -48,7 +48,7 @@ shell: image ## Interactive shell in the toolchain image (tooling mounted at /bo
 	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) -c 'cd /book && exec bash'
 
 shell-exec: image ## Batch twin of shell (no TTY): make shell-exec CMD='...'
-	@[ -n "$(CMD)" ] || { echo 'usage: make shell-exec CMD="<command>"'; exit 2; }
+	$(if $(strip $(CMD)),,$(error usage: make shell-exec CMD="<command>"))
 	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) -c 'cd /book && $(CMD)'
 
 help: ## Show this help
