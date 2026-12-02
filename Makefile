@@ -46,5 +46,19 @@ clean-output: ## Remove the collected output/ tree (book folders' own outputs ar
 # the layer cache for a quick rerun. Rule: github.com/billsix/runClaudeInContainer
 # tasks/reference/git-workflow-conventions.md.
 .PHONY: ci-local
+CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+
+.PHONY: format-markdown
+format-markdown: ## Rewrap the repo's Markdown to 88 columns (mdformat in the openstax/tooling image; .mdformat.toml)
+	$(MAKE) -C openstax/tooling image
+	$(CONTAINER_CMD) run $(PODMAN_RUN_FLAGS) --rm --entrypoint /bin/bash \
+		-v $(CURDIR):/markdown:z -w /markdown osbook-tooling \
+		openstax/tooling/entrypoint/format-markdown.sh
+
+.PHONY: check-format-markdown
+check-format-markdown: format-markdown ## (CI) rewrap the Markdown, then fail if it changed any tracked file
+	git diff --exit-code
+
 ci-local: ## (local only) Run every CI job's make commands, images built fresh (CACHED=1 reuses the cache)
 	python3 tools/ci_local.py $(if $(filter 1,$(CACHED)),--cached) --skip release.yml='builds every book and publishes a GitHub Release on a tag'

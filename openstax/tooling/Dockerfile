@@ -98,6 +98,13 @@ RUN chmod +x /usr/local/bin/shell.sh /usr/local/bin/pdf.sh /usr/local/bin/conver
 # `ty check tools/` (directory form) covers whatever .py the repo ships and
 # resolves the tests via [tool.ty.environment] in pyproject.toml -- identical
 # across all bundles.
+# mdformat, the Markdown formatter the root `make format-markdown` runs
+# (openstax/tooling/entrypoint/format-markdown.sh), in its own pinned venv:
+# github.com/billsix/runClaudeInContainer tasks/reference/soft-line-length.md.
+RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
+    --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
+    /usr/local/bin/install-mdformat.sh
+
 COPY pyproject.toml /book/pyproject.toml
 COPY tools /book/tools
 RUN cd /book && /usr/local/bin/check-tools.sh

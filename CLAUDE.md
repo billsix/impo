@@ -85,8 +85,10 @@ folder. Two book families exist, plus the `study/` family of material built from
     folder, exit 1 if any failed. `.github/workflows/release.yml` runs `make <book>` per folder on a `v*`
     tag push and attaches the PDFs/EPUBs/HTML zips to a GitHub Release.
     **`make ci-local`** (local only; `tools/ci_local.py`, vendored from github.com/billsix/runClaudeInContainer)
-    runs `checks.yml`'s `make type-check` in a freshly built image and skips `release.yml` by name; run it
-    before asking to merge.
+    runs `checks.yml`'s `make type-check` and `make check-format-markdown` in freshly built images and skips
+    `release.yml` by name; run it before asking to merge. **`make format-markdown`** rewraps every tracked
+    Markdown file to 88 columns (mdformat in the `openstax/tooling` image, configured by the root
+    `.mdformat.toml`); `check-format-markdown` is its CI form.
   - **`publish-pages.sh`** (behind `make publish-pages`, run by the maintainer on the host) — stages
     the collected `output/<book>/` sites plus a landing page into `output/pages/` and pushes them with
     `ghp-import --no-history` to impo's `gh-pages` branch (billsix.github.io/impo/<book>/); refuses to
