@@ -13,7 +13,7 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
 - **Image:** `make image` builds `../openstax/tooling` (tag `osbook-study-base`, a cache
   hit on any machine that built a book) and adds `python3-sympy` (`./Dockerfile`, tag
   `impo-study`). The notebook image (`notebooks/Dockerfile`, `impo-study-notebooks`) adds a
-  uv `/venv` pinned by `notebooks/constraints.txt` (Jupyter, jupytext, sympy, the
+  pip `/venv` pinned by `notebooks/constraints.txt` (Jupyter, jupytext, sympy, the
   antlr LaTeX-parser runtime) and ePiX built from github.com/billsix/epix-mirror at
   `EPIX_COMMIT` (scripts copied from github.com/billsix/geometricalgebra). The quiz has its
   own Fedora + golang image (`quiz/Dockerfile`).
