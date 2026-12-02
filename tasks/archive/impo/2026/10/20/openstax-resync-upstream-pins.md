@@ -3,8 +3,11 @@
 **Status:** done 2026-10-20 — 12 behind books' `PIN_SHA`s bumped to upstream HEAD and committed;
 HEAD confirmed as the pin target (resolved below); per-book build/visual verification is the
 maintainer's by their own decision and does **not** gate this task.
+
 **Priority:** 5
+
 **Difficulty:** 4 (mechanical bump; the risk is content drift the converter must still handle)
+
 **Created:** 2026-10-19 (William Emerison Six <billsix@gmail.com>, unattended batch: "impo, resync
 from upstream sources like you did before, rebasing my patches on upstream")
 

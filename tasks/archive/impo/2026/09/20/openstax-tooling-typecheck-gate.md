@@ -4,7 +4,9 @@
 annotation sweep (`tasks/archive/impo/2026/09/20/annotate-tooling-python-types.md`): make "everything
 annotated" enforceable, and make the gate runnable via `make` + used by CI, modeled on
 github.com/billsix/modelviewprojection.
+
 **Priority:** 5
+
 **Difficulty:** 4
 
 ## BLUF

@@ -29,8 +29,11 @@ exist. Done vs deferred:
     zeros (raw-grep confirmed in both schemes). See the archived audit
     (`tasks/archive/impo/2026/09/03/openstax-audit-all-books-for-exercises.md`) and
     [[openstax-converter-unification-gaps]].
+
 **Priority:** 3
+
 **Difficulty:** 6
+
 **Created:** 2026-09-02 (William Emerison Six <billsix@gmail.com>).
 
 ## BLUF

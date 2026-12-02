@@ -1,7 +1,9 @@
 # Multiple-choice options should be labeled a,b,c,d to match the letter answer
 
 **Status:** DONE 2026-09-03 — options a,b,c,d (PDF via labelenumi, HTML via CSS) + lowercased answer; verified anatomy (commit `44252bc`)
+
 **Priority:** 3
+
 **Difficulty:** 2
 
 ## BLUF

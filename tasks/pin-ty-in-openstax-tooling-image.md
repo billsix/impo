@@ -1,7 +1,9 @@
 # Pin `ty` (and the other Python gate tools) in the `openstax/tooling` image
 
 **Status:** ready (go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-01)
+
 **Priority:** 3
+
 **Difficulty:** 3
 
 ## BLUF

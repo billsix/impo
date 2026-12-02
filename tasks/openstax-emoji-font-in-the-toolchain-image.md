@@ -1,8 +1,11 @@
 # Add an emoji font to the toolchain image, so the PDFs print five pictographs as themselves
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 7
+
 **Difficulty:** 3 (a package in the Dockerfile, one entry in the class's fallback chain, an image rebuild and one book's PDF)
+
 **Created:** 2026-11-27 (William Emerison Six <billsix@gmail.com>: "make a task about the emoji font")
 
 ## BLUF

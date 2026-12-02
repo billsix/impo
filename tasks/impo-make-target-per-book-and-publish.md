@@ -3,7 +3,9 @@
 **Status:** implemented and locally verified 2026-11-07 (branch `per-book-make-and-release`); waiting
 on the maintainer's first tag push to exercise `release.yml` on GitHub. `make publish-pages` is
 deferred (William Emerison Six <billsix@gmail.com>, 2026-11-07).
+
 **Priority:** 4
+
 **Difficulty:** 5
 
 ## BLUF

@@ -1,8 +1,11 @@
 # Problem notebooks for the rest of the math ladder (and better solving)
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 7
+
 **Difficulty:** 7
+
 **Created:** 2026-11-21 (follow-on of `tasks/archive/impo/2026/11/21/openstax-problem-notebooks.md`)
 
 ## BLUF

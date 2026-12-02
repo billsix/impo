@@ -1,7 +1,9 @@
 # OpenStax converter unification — gaps between the shared toolchain and the original per-book converters
 
 **Status:** DONE 2026-09-03 — all gaps closed except #4 (a speculative font-robustness tweak), deliberately deferred + documented in `tasks/reference/tooling/converters.md`. Archived.
+
 **Priority:** 2
+
 **Difficulty:** 4
 
 ## Progress (2026-09-03)

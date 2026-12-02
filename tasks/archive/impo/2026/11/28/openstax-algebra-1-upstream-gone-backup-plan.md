@@ -1,6 +1,7 @@
 # Algebra 1: the upstream was gone — mirrored from the maintainer's clone and fetched from the mirror
 
 **Done:** 2026-11-28 (the build finished just after midnight UTC; the fetch and comparison were on 2026-11-27).
+
 **Created:** 2026-11-26 (William Emerison Six <billsix@gmail.com>: "make a task to investigate this on a later date and make a decision then, I need a backup plan, I planned for ideas like this (by cloning stuff on my raspberry pi box) but never thought it would happen").
 
 **Background and outcome:** `tasks/reference/openstax/algebra-1-upstream-removal.md` ("Outcome" holds the

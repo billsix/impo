@@ -1,7 +1,9 @@
 # Trim impo's CLAUDE.md (openstax/ 11.9 KB + root 3.7 KB, loaded every session)
 
 **Status:** Done — trimmed 2026-09-13 (archived 2026-09-14)
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## Result (2026-09-13)

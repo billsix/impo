@@ -5,7 +5,9 @@ drawer works), 2026-09-20. Fixes are in the shared web assets, so **both** famil
 trench, which reads them via its `/osbook-assets` build mount). A reusable regression check,
 `tools/check-mobile.js`, was promoted from the debugging harness. Durable analysis lives in
 `tasks/reference/tooling/web-editions-mobile.md`. Archived.
+
 **Priority:** 4
+
 **Difficulty:** 3
 
 ## BLUF

@@ -1,7 +1,9 @@
 # Huge open-paren in HTML math: `f(x)` stretched over a piecewise — honor stretchy="false"
 
 **Status:** DONE 2026-09-03 — converter now honors `stretchy="false"` on fence `<mo>`; unit test added
+
 **Priority:** 3
+
 **Difficulty:** 3
 
 ## BLUF

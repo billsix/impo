@@ -1,8 +1,11 @@
 # Web edition page names without `:`, so the HTML zips unpack on Windows
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 6
+
 **Difficulty:** 3
+
 **Created:** 2026-11-21 (William Emerison Six <billsix@gmail.com>), split out of
 `tasks/archive/impo/2026/11/28/openstax-pages-size-budget.md` ("Also noted here").
 

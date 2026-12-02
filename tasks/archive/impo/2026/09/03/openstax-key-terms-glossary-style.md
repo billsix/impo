@@ -1,7 +1,9 @@
 # Style the Key Terms glossary in the HTML/EPUB web edition
 
 **Status:** DONE 2026-09-03 — styled the `<dl>` in osbook-web.css (bold hanging term + indented definition)
+
 **Priority:** 4
+
 **Difficulty:** 1
 
 ## BLUF

@@ -7,11 +7,14 @@ bar lists that chapter's sections; breadcrumb, big Prev/Next, teal palette, nati
 resolving). `make epub` → a valid EPUB3 with the same
 theme CSS injected. See "## DONE — Furo restyle (route a, 2026-09-19)" for what shipped. Not archived
 per the maintainer's standing "don't archive any tasks" instruction.
+
 **Depends on:** `add-trench-differential-equations-book.md` — satisfied (the PDF pipeline exists). NOTE
 the web path does **not** actually read the osbook master: it feeds the *pristine* `TRENCH_DIFFEQ.tex`
 through `tools/web_preprocess.py` into a simple `\documentclass{book}` `bookW.tex` that make4ht
 compiles. So the dependency is only on the fetched source + the phase-3 figures, not on osbook.cls.
+
 **Priority:** 4 (the maintainer asked for the Furo restyle 2026-09-19; base editions already ship)
+
 **Difficulty:** 6
 Created 2026-09-19 (William Emerison Six <billsix@gmail.com>).
 
@@ -242,6 +245,7 @@ make4ht compile is unchanged, so the proven math/figure rendering is untouched:
 
 **Pros:** reuses the working make4ht math/figure rendering (0-error compile, 18k MathML); no pandoc fight;
 keeps the `pandoc-defs.tex` investment; gets the Furo shell + reuses 3 of the 4 theme assets unchanged.
+
 **Cons/real work:** the splitter + `sitemap.json` synthesizer is the core new artifact; the CSS class
 mismatch (tex4ht vs osbook semantic classes) means content-level styling is not free.
 

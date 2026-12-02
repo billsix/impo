@@ -1,7 +1,9 @@
 # Build all 16 OpenStax books — PDF + HTML + EPUB results
 
 **Status:** done (2026-09-03) — all three formats build for all 16 books
+
 **Priority:** 2
+
 **Difficulty:** 6
 
 ## BLUF

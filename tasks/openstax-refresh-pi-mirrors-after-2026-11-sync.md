@@ -1,10 +1,15 @@
 # Refresh the Pi clones so the private copy holds what impo builds (maintainer, at home)
 
 **Status:** blocked
+
 **Blocked on:** the maintainer being on the home network with the Pi machine (`192.168.0.186`). The agent cannot reach it; this task changes nothing in impo.
+
 **Recheck:** the maintainer says it is done. There is no check the sandbox can run.
+
 **Priority:** 5
+
 **Difficulty:** 1 (a fetch per clone)
+
 **Created:** 2026-11-26 (William Emerison Six <billsix@gmail.com>: a task "for me at home … so that I can mirror clone that, so I'll always have a copy on my backup pi system … no repo changes, I need to do it myself and tell you that I've done it").
 
 ## BLUF

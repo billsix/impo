@@ -4,9 +4,12 @@
 `make pdf` (wider per-book measure; Overfull \hbox 578→97, big ones 59→1). The remaining non-blocking
 maintainer visual review + minor polish are spun out to `trench-pdf-review-and-polish.md` so this build
 task can close.
+
 **Priority:** 4
+
 **Difficulty:** 8 (large, multi-phase: LaTeX restyle of a 1.6MB custom-class book + build wiring)
 Created 2026-09-19 (William Emerison Six <billsix@gmail.com>).
+
 **Book folder:** `trench/elementary-differential-equations/` (new sibling family `trench/`).
 
 > **Decisions (William Emerison Six <billsix@gmail.com>, 2026-09-19):**

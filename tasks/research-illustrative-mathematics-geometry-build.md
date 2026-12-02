@@ -1,8 +1,11 @@
 # Research: can impo build Illustrative Mathematics' high-school Geometry course?
 
 **Status:** proposed — needs go-ahead (research only; no book folder is added by this task)
+
 **Priority:** 5
+
 **Difficulty:** 5
+
 **Created:** 2026-11-27 (William Emerison Six <billsix@gmail.com>: "add a task to impo to research if we can make a build of that illustrative math geometry, and list both versions as candidates")
 
 ## BLUF

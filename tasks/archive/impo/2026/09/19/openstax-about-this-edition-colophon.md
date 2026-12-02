@@ -5,7 +5,9 @@ OpenStax colophon ships via the shared `convert.py` + a provenance env in all 16
 trench PDF mirror ships via `normalize_master.py`. Remaining: a full-render spot-check (PDF/HTML/EPUB) by
 the maintainer, and the trench *web* editions' colophon (a small follow-on) — see "Remaining". Not
 archived per the standing "don't archive" instruction.
+
 **Priority:** 5
+
 **Difficulty:** 4
 
 ## BLUF

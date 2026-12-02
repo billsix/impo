@@ -1,8 +1,11 @@
 # Review the math-ladder prerequisites map, then map physics and the sciences
 
 **Status:** proposed — needs go-ahead (step 1 is the maintainer's review)
+
 **Priority:** 6
+
 **Difficulty:** 6
+
 **Created:** 2026-11-21 (follow-on of `tasks/archive/impo/2026/11/21/openstax-cross-book-references.md`)
 
 ## BLUF

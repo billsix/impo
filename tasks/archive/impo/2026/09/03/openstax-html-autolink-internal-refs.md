@@ -1,7 +1,9 @@
 # Auto-link literal-text internal references (Figure/Table/Example/Section/Equation N) in the HTML
 
 **Status:** PROTOTYPED, NOT SHIPPED 2026-09-03 — the literal-text refs can't be reliably resolved; not worth a build step. See "Outcome".
+
 **Priority:** 8
+
 **Difficulty:** 5
 
 **Durable write-up:** `tasks/reference/tooling/cross-references.md` (how cross-refs work + this investigation +

@@ -6,7 +6,9 @@ needed, or just in code"). Fixed **in code** (no patch needed — impo owns the 
 well as `\setcounter{chapter}{N}`, so sections auto-number consecutively from .1. Verified: all 10
 chapters number correctly (chapter 2 now 2.1–2.6, chapter 1 unaffected 1.1–1.3). Not archived per the
 standing instruction.
+
 **Priority:** 6
+
 **Difficulty:** 2
 
 ## Resolution (2026-09-19)

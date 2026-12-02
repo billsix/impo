@@ -1,7 +1,9 @@
 # Audit all OpenStax books for os-embed exercises needing the same fetch fix
 
 **Status:** DONE (audit complete 2026-09-03; physics+biology remediation tracked in [[openstax-converter-unification-gaps]])
+
 **Priority:** 2
+
 **Difficulty:** 1
 
 ## BLUF

@@ -1,8 +1,11 @@
 # Review the 15 Prealgebra answers that disagree with the computed ones
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 5
+
 **Difficulty:** 2
+
 **Created:** 2026-11-21 (William Emerison Six <billsix@gmail.com>), from
 `tasks/archive/impo/2026/11/21/openstax-problem-notebooks.md`.
 

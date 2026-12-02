@@ -6,7 +6,9 @@ confirmed OUT of scope). All 6 impo toolchain files annotated to the exemplar de
 ruff clean; behavior proven unchanged. Requested 2026-09-19 ("add python types to everything, global
 variables, local variables, etc"). Archived.
 Sibling task still open in imps: `imps/tasks/annotate-tooling-python-types.md` (that repo's one tool).
+
 **Priority:** 6
+
 **Difficulty:** 5 (mostly mechanical; `convert.py` was large but its signatures were already typed)
 
 ## BLUF

@@ -1,8 +1,11 @@
 # Keep every book buildable forever: back up the source, close the last outside dependencies, state the licences correctly
 
 **Status:** in progress — the agent's part is done and committed (2026-11-26); the maintainer's part, pushing the public backups, is open
+
 **Priority:** 3
+
 **Difficulty:** 5
+
 **Created:** 2026-11-26 (William Emerison Six <billsix@gmail.com>: "Given what we saw with the algebra git repo being gone from upstream, I want to reconsider any historical decision we made about fetching resources … In general I want these books buildable, at any point in the future, and I want advice … I want to make sure all copyright and licenses are clearly marked". Then: "take all of this information, and write in all as a task, all of it").
 
 ## BLUF

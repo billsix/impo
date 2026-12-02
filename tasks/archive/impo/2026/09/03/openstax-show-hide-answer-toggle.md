@@ -1,7 +1,9 @@
 # "Show answer" button should toggle to "Hide answer" when expanded
 
 **Status:** DONE 2026-09-03 — empty summary + CSS ::after content swap (Show/Hide), no JS; verified anatomy HTML (commit `44252bc`)
+
 **Priority:** 4
+
 **Difficulty:** 1
 
 ## BLUF

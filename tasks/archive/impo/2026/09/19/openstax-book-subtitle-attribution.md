@@ -1,7 +1,9 @@
 # Retitle the book subtitle "LaTeX edition" → an attribution/credit
 
 **Status:** DONE 2026-09-19 — implemented & verified; archive owed after the work commit
+
 **Priority:** 4
+
 **Difficulty:** 1
 Created 2026-09-18 (William Emerison Six <billsix@gmail.com>).
 

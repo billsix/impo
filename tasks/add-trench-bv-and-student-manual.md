@@ -1,10 +1,13 @@
 # Add the Trench boundary-value variant + student solutions manual (osbook style)
 
 **Status:** proposed — gated
+
 **Depends on:** `tasks/archive/impo/2026/09/19/add-trench-differential-equations-book.md` (the main book must build in osbook style
 first — this reuses its shim, build wiring, and family folder). Internal sequence, so this is a
 `Depends on`, not a `blocked` external gate.
+
 **Priority:** 7 (do after the main book; not an easy win)
+
 **Difficulty:** 6
 Created 2026-09-19 (William Emerison Six <billsix@gmail.com>).
 

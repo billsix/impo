@@ -3,7 +3,9 @@
 **Status:** open — needs maintainer visual review + optional minor polish. Split out of
 `tasks/archive/impo/2026/09/19/add-trench-differential-equations-book.md` (2026-09-19) so that task (the build — phases 1–5, DONE)
 could be archived; these are the non-blocking follow-ups.
+
 **Priority:** 6 (polish; the PDF already builds clean and is usable)
+
 **Difficulty:** 2
 
 ## BLUF

@@ -1,10 +1,14 @@
 # Letter the appendix modules the way OpenStax does
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 6
+
 **Difficulty:** 4
+
 **Created:** 2026-11-28 (agent), a finding of
 `tasks/archive/impo/2026/11/28/openstax-web-section-numbering.md`.
+
 **Source:** that task's "Left as it is".
 
 ## BLUF
