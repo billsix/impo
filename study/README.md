@@ -17,5 +17,5 @@ make -C quiz test && make -C quiz build     # [HOST] the quiz server (see quiz/R
 
 Subjects: `prealgebra`, `algebra-1`, `geometry` (Common Core), `algebra-2` (= OpenStax
 Intermediate Algebra 2e). Questions and examples are MIT; a cliff-notes guide that
-follows an OpenStax book, and every problem notebook, is as a whole under that book's licence, which
-each output states (CC BY-NC-SA 4.0 for every book used so far).
+follows an OpenStax book, and every problem notebook, is as a whole under that book's
+licence, which each output states (CC BY-NC-SA 4.0 for every book used so far).

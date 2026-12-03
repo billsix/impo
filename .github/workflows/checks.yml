@@ -23,3 +23,11 @@ jobs:
       - name: make type-check
         working-directory: openstax/tooling
         run: make type-check
+
+  markdown-check-format:
+    name: Markdown at 88 columns (mdformat, the root .mdformat.toml)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make check-format-markdown
+        run: make check-format-markdown

@@ -1,15 +1,16 @@
 # osbooks-introduction-sociology — OpenStax Introduction to Sociology 3e (impo)
 
-An impo OpenStax-family book on the shared-toolchain contract. Read the family
-doc [`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model,
-the content/copyright rules) and the shared toolchain it points at,
+An impo OpenStax-family book on the shared-toolchain contract. Read the family doc
+[`../CLAUDE.md`](../CLAUDE.md) first (the fetch → apply-overlay → build model, the
+content/copyright rules) and the shared toolchain it points at,
 [`../tooling/`](../tooling). This file records only what is specific to *this book*.
 
 ## What lives here (thin per-book folder)
 
 No OpenStax content and no toolchain are committed — both are pulled in on demand:
 
-- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/` (gitignored).
+- `fetch.sh` — fetches the pinned pristine OpenStax content into `checkout/`
+  (gitignored).
 - `apply.sh` — overlays `../tooling/` onto `checkout/` (and copies a committed
   `exercises/` cache in, if this book has one).
 - `Makefile` — builds the image from `../tooling/Dockerfile` (context `../tooling`) and
@@ -18,22 +19,28 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`ab8839c5c5340cb4dffbc310699da450549deb20`**, the head of OpenStax's default branch
-when the book was added (2026-11-27). The pin moves at every sync; `fetch.sh` is the source
-of truth. Canonical upstream: `https://github.com/openstax/osbooks-introduction-sociology`. Fallback, tried
+`fetch.sh` pins **`ab8839c5c5340cb4dffbc310699da450549deb20`**, the head of OpenStax's
+default branch when the book was added (2026-11-27). The pin moves at every sync;
+`fetch.sh` is the source of truth. Canonical upstream:
+`https://github.com/openstax/osbooks-introduction-sociology`. Fallback, tried
 automatically by `fetch.sh` when the upstream does not provide the pin:
-`https://github.com/billsix/osbooks-introduction-sociology`, the maintainer's public mirror.
+`https://github.com/billsix/osbooks-introduction-sociology`, the maintainer's public
+mirror.
 
 ## The books this folder builds
 
-One collection, `introduction-sociology-3e` (OpenStax *Introduction to Sociology 3e*): 96 modules in 21 chapters; one level of nesting. Built as PDF (833 pages), EPUB and HTML
+One collection, `introduction-sociology-3e` (OpenStax *Introduction to Sociology 3e*):
+96 modules in 21 chapters; one level of nesting. Built as PDF (833 pages), EPUB and HTML
 (119 web pages) on 2026-11-27, the day it was added.
 
 - **Licence:** CC BY-NC-SA 4.0 (collection XML and upstream `LICENSE`).
-- **Exercises:** none embedded, counted in the CNXML in both link schemes; no `exercises/` cache.
+- **Exercises:** none embedded, counted in the CNXML in both link schemes; no
+  `exercises/` cache.
 - **Figures:** raster only (642 files, 107 MB); no SVG.
 - **Block quotations:** 4, set off as such.
-- **Empty labels:** 437 `<label/>` elements on notes and solutions, which set nothing (`../../tasks/reference/tooling/converters.md`, "Block quotations, reference notes and footnotes in titles").
+- **Empty labels:** 437 `<label/>` elements on notes and solutions, which set nothing
+  (`../../tasks/reference/tooling/converters.md`, "Block quotations, reference notes and
+  footnotes in titles").
 - **Still falling back** (the converter's report): none.
 
 ## Build
@@ -45,14 +52,14 @@ make image        # build the shared toolchain image once
 make dist         # PDF + EPUB + chunked HTML  (convert runs as needed)
 ```
 
-`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the
-converter auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS`
-auto-applies `--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a
-normal host; threaded into every `run`, never `build`.
+`pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so the converter
+auto-runs when the CNXML changed. Nested podman: `PODMAN_RUN_FLAGS` auto-applies
+`--cgroups=disabled` under a `NESTED_PODMAN=1` sandbox, empty on a normal host; threaded
+into every `run`, never `build`.
 
 ## Changing the toolchain
 
 Edit `../tooling/` once (shared by every book). Every build target here runs
-`./apply.sh` first, so the next `make` picks the edit up. Do not edit the
-generated LaTeX or the overlaid copies inside `checkout/` — a reconvert or a
-re-apply overwrites them.
+`./apply.sh` first, so the next `make` picks the edit up. Do not edit the generated
+LaTeX or the overlaid copies inside `checkout/` — a reconvert or a re-apply overwrites
+them.
