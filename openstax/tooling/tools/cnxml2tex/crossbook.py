@@ -112,7 +112,8 @@ def book_licence(code: str) -> tuple[str, str, str]:
 def book_index(code: str) -> dict[str, dict[str, str]]:
     """The committed page index of one book (official section number -> entry)."""
     with open(
-        os.path.join(HERE, "index", "%s.json" % BOOKS[code][0]), encoding="utf-8",
+        os.path.join(HERE, "index", "%s.json" % BOOKS[code][0]),
+        encoding="utf-8",
     ) as f:
         return json.load(f)
 

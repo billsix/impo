@@ -82,7 +82,8 @@ def test_tex(subject: bank.Subject) -> str:
     count_a: int = sum(1 for q in order if q.part == "A")
     parts: list[str] = [
         studytex.preamble(
-            subject.title, "%d questions, about %d minutes" % (len(order), subject.minutes),
+            subject.title,
+            "%d questions, about %d minutes" % (len(order), subject.minutes),
         ),
         "Name: \\rule{6cm}{0.4pt}\\qquad Date: \\rule{3cm}{0.4pt}\\par\\medskip\n",
         "\\section*{Part A: Multiple choice}\n"
@@ -136,7 +137,8 @@ def scoring_tex(subject: bank.Subject) -> str:
     number: dict[str, int] = {q.id: i + 1 for i, q in enumerate(order)}
     parts: list[str] = [
         studytex.preamble(
-            subject.title + " --- Scoring Sheet", "per strand: solid, shaky or not yet",
+            subject.title + " --- Scoring Sheet",
+            "per strand: solid, shaky or not yet",
         ),
         "Score part A 1 point per correct answer. Score part B 2 points for a correct answer "
         "with correct work, 1 for partly correct work, 0 otherwise. For each strand, divide "

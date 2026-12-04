@@ -81,7 +81,10 @@ def graph(problem: str) -> Any:
             high_t: float
             for low_t, high_t in visible_runs(curve):
                 epix.plot(
-                    f=lambda t, curve=curve: float(curve(t)), t_min=low_t, t_max=high_t, n=100,
+                    f=lambda t, curve=curve: float(curve(t)),
+                    t_min=low_t,
+                    t_max=high_t,
+                    n=100,
                 )
         if not branches:  # no y in the solved form: a vertical line x = a
             at: float = float(sympy.solve(equation, x)[0])

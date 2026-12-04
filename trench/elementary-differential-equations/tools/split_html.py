@@ -56,7 +56,13 @@ class Page:
     """One output page: the front matter, or a whole chapter (with its sections)."""
 
     def __init__(
-        self, *, pid: str, number: str, title: str, body: str, is_front: bool = False,
+        self,
+        *,
+        pid: str,
+        number: str,
+        title: str,
+        body: str,
+        is_front: bool = False,
     ) -> None:
         self.pid: str = pid  # anchor id (a clean slug from tex4ht)
         self.number: str = number  # "0.1" (front) / "1".."10" (chapter)
@@ -223,7 +229,9 @@ def render_page(pg: Page, prev: Page | None, nxt: Page | None, book_title: str) 
         [render_breadcrumb(book_title), heading, pg.body, render_prevnext(prev, nxt)]
     )
     return page_shell(
-        title_tag=htmlmod.escape(pg.title), book_title=book_title, inner=inner,
+        title_tag=htmlmod.escape(pg.title),
+        book_title=book_title,
+        inner=inner,
     )
 
 
@@ -252,7 +260,9 @@ def render_index(pages: list[Page], book_title: str, subtitle: str) -> str:
         "Unported License (CC BY-NC-SA 3.0). © William F. Trench.</p>"
     )
     return page_shell(
-        title_tag=htmlmod.escape(book_title), book_title=book_title, inner=inner,
+        title_tag=htmlmod.escape(book_title),
+        book_title=book_title,
+        inner=inner,
     )
 
 
@@ -280,11 +290,13 @@ def main() -> None:
         prev: Page | None = pages[idx - 1] if idx > 0 else None
         nxt: Page | None = pages[idx + 1] if idx + 1 < len(pages) else None
         (out / pg.filename).write_text(
-            render_page(pg, prev, nxt, a.title), encoding="utf-8",
+            render_page(pg, prev, nxt, a.title),
+            encoding="utf-8",
         )
 
     (out / "index.html").write_text(
-        render_index(pages, a.title, a.subtitle), encoding="utf-8",
+        render_index(pages, a.title, a.subtitle),
+        encoding="utf-8",
     )
     (out / "sitemap.json").write_text(
         json.dumps(build_sitemap(pages, a.title), ensure_ascii=False, indent=2),
