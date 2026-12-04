@@ -186,12 +186,18 @@ hardcodes a slug.
 - **`openstax/tooling/Makefile`** — the toolchain's own Makefile (separate from the
   per-book ones): `make type-check` (alias `check`) builds a LEAN image
   (`WITH_TEXLIVE=0`, no TeX Live — fast) and runs `check-tools.sh` in it;
-  `make shell`/`shell-exec` open the toolchain image. CI wraps `make type-check`. The
-  `Dockerfile`'s `WITH_TEXLIVE` build-arg (default 1) gates the TeX Live/font/rsvg layer
-  so the gate can build without it. Modeled on github.com/billsix/modelviewprojection.
-- `Dockerfile` — Fedora 45 + TeX Live + `python3-lxml` + pandoc + `rsvg-convert` (+
-  `zip`/`tidy` in a separate layer, used only by the sibling `trench/` family's
-  make4ht/tex4ebook web editions — inert for the OpenStax books).
+  `make shell`/`shell-exec` open the toolchain image; `make update-pins` (container,
+  network) rewrites `constraints.txt`. CI wraps `make type-check`. The `Dockerfile`'s
+  `WITH_TEXLIVE` build-arg (default 1) gates the TeX Live/font/rsvg layer so the gate
+  can build without it. Modeled on github.com/billsix/modelviewprojection.
+- `Dockerfile` — Fedora 45 + TeX Live + pandoc + `rsvg-convert` (+ `zip`/`tidy` in a
+  separate layer, used only by the sibling `trench/` family's make4ht/tex4ebook web
+  editions — inert for the OpenStax books). The Python packages (lxml for the converter;
+  pytest, ruff and ty for the gate) come from pip into `/venv`, first on `PATH`:
+  `requirements.in` names them and `constraints.txt` pins every version, a `pip freeze`
+  of a clean venv written by `make update-pins`, never by hand. Fedora's copies are not
+  used, so a newer Fedora `ty` cannot rename a rule under the gate; `ty` is held at the
+  version the converter's suppressions match (bump it with them).
 - `pyproject.toml`, `templates/exercises-COPYRIGHT`.
 
 **Changing the toolchain:** edit it here once; each book picks it up on its next `make`

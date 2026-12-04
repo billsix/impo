@@ -12,15 +12,16 @@ FROM registry.fedoraproject.org/fedora:45
 # Whether to install TeX Live + the book-output deps (SVG->PDF via rsvg, the
 # Roboto Slab body font, EPUB zip/tidy). Default 1: the book builds
 # (pdf/html/epub) need LaTeX. Set 0 for a LEAN image carrying only the
-# converter + gate deps (python3-lxml, pandoc, ruff, ty, pytest) -- enough for
+# converter + gate deps (pandoc, and lxml, ruff, ty, pytest in /venv) -- enough for
 # the tooling type-check gate (entrypoint/check-tools.sh) and its CI
 # (.github/workflows/checks.yml), which need no LaTeX. Mirrors
 # modelviewprojection's BUILD_DOCS=0 lean-CI pattern (`make type-check`).
 ARG WITH_TEXLIVE=1
 
 # dnf cache idiom: keep downloaded packages in a build cache mount.
-# BASE deps -- ALWAYS installed: the CNXML->LaTeX converter (python3-lxml), the
-# HTML/EPUB leg (pandoc), and the Python gate tools (ruff, ty, pytest).
+# BASE deps -- ALWAYS installed: python3 (the converter's interpreter) and the
+# HTML/EPUB leg (pandoc). The Python packages (lxml, ruff, ty, pytest) come from
+# pip into /venv, pinned, further down.
 RUN --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     echo "keepcache=True" >> /etc/dnf/dnf.conf && \
@@ -30,10 +31,6 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
         which \
         findutils \
         python3 \
-        python3-lxml \
-        python3-pytest \
-        ruff \
-        ty \
         pandoc && \
     dnf clean dbcache
 
@@ -104,6 +101,21 @@ RUN chmod +x /usr/local/bin/shell.sh /usr/local/bin/pdf.sh /usr/local/bin/conver
 RUN --mount=type=bind,source=entrypoint/install-mdformat.sh,target=/usr/local/bin/install-mdformat.sh \
     --mount=type=bind,source=entrypoint/mdformat-requirements.txt,target=/usr/local/bin/mdformat-requirements.txt \
     /usr/local/bin/install-mdformat.sh
+
+# The Python packages (requirements.in), at the exact versions in constraints.txt
+# (a `pip freeze` of a clean venv, written by `make update-pins`), so a fresh
+# image build gets the same ty and ruff as the last one instead of whatever
+# Fedora ships that day. --force-reinstall per the house rule (the venv copy of
+# every package wins). /venv/bin goes first on PATH, so every script's python3,
+# ruff, ty and pytest are the pinned ones. Both files are bind-mounted for this
+# RUN only; their content still keys the layer's cache.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN --mount=type=bind,source=requirements.in,target=/tmp/requirements.in \
+    --mount=type=bind,source=constraints.txt,target=/tmp/constraints.txt \
+    python3 -m venv /venv && \
+    /venv/bin/pip install --no-cache-dir --force-reinstall \
+        -r /tmp/requirements.in -c /tmp/constraints.txt
+ENV PATH=/venv/bin:$PATH
 
 COPY pyproject.toml /book/pyproject.toml
 COPY tools /book/tools

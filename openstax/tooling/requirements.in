@@ -1,0 +1,9 @@
+# The Python packages the toolchain image installs into /venv: the converter's
+# lxml and the gate's pytest, ruff and ty. Pinned, with their dependencies, by
+# constraints.txt (`make update-pins`). ty is held at the version the
+# converter's suppressions were written for, since its rule names change
+# between releases.
+lxml
+pytest
+ruff
+ty==0.0.107

@@ -56,7 +56,9 @@ def main(argv: list[str]) -> int:
         description=__doc__.split("\n")[0]
     )
     parser.add_argument(
-        "--books", type=pathlib.Path, help="measure only the books this file lists"
+        "--books",
+        type=pathlib.Path,
+        help="measure only the books this file lists",
     )
     arguments: argparse.Namespace = parser.parse_args(argv)
     wanted: list[str] | None = (
@@ -86,7 +88,8 @@ def main(argv: list[str]) -> int:
     )
     print(f"{'book':<48} {'folder':<34} {'files':>6} {'MB':>9} {'shared MB':>9}")
     for book, (folder, used) in sorted(
-        sites.items(), key=lambda item: (item[1][0], item[0])
+        sites.items(),
+        key=lambda item: (item[1][0], item[0]),
     ):
         shared: int = sum(size for path, size in used.items() if users[path] > 1)
         book_size: str = megabytes(sum(used.values()))

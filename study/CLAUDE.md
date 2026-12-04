@@ -11,12 +11,14 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
 ## How it reuses the OpenStax toolchain
 
 - **Image:** `make image` builds `../openstax/tooling` (tag `osbook-study-base`, a cache
-  hit on any machine that built a book) and adds `python3-sympy` (`./Dockerfile`, tag
+  hit on any machine that built a book) and adds sympy to that image's pinned `/venv`
+  with pip, at the version `notebooks/constraints.txt` pins (`./Dockerfile`, tag
   `impo-study`). The notebook image (`notebooks/Dockerfile`, `impo-study-notebooks`)
-  adds a pip `/venv` pinned by `notebooks/constraints.txt` (Jupyter, jupytext, sympy,
-  the antlr LaTeX-parser runtime) and ePiX built from github.com/billsix/epix-mirror at
-  `EPIX_COMMIT` (scripts copied from github.com/billsix/geometricalgebra). The quiz has
-  its own Fedora + golang image (`quiz/Dockerfile`).
+  adds to the same `/venv`, pinned by `notebooks/constraints.txt` (Jupyter, jupytext,
+  sympy, the antlr LaTeX-parser runtime), and ePiX built from
+  github.com/billsix/epix-mirror at `EPIX_COMMIT` (scripts copied from
+  github.com/billsix/geometricalgebra). The quiz has its own Fedora + golang image
+  (`quiz/Dockerfile`).
 - **Mount:** the whole impo checkout is mounted at `/impo` (`:z`), work dir
   `/impo/study`, because the generators read `../openstax/tooling/latex/` (the house
   class `osbook.cls`, via `TEXINPUTS`) and the cross-book index

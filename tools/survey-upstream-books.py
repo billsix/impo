@@ -116,7 +116,8 @@ def fetch(url: str) -> str:
     """Return the body of a public URL, or '' when it cannot be read (a slug may be non-ASCII)."""
     try:
         request: urllib.request.Request = urllib.request.Request(
-            urllib.parse.quote(url, safe=":/?=&%"), headers=CLIENT
+            urllib.parse.quote(url, safe=":/?=&%"),
+            headers=CLIENT,
         )
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.read().decode("utf-8", errors="replace")

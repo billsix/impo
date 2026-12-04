@@ -82,7 +82,9 @@ def drop_crossrefs(tex: str) -> str:
     'Use the order of operations.'
     """
     text: str = re.sub(
-        r"(\\\\)?\s*If you missed this problem, review\s*\\cref\{[^}]*\}\.?", "", tex
+        r"(\\\\)?\s*If you missed this problem, review\s*\\cref\{[^}]*\}\.?",
+        "",
+        tex,
     )
     text = re.sub(r"\\hyperref\[[^\]]*\]\{([^{}]*)\}", r"\1", text)
     return re.sub(r"\\cref\{[^}]*\}", "", text).strip()

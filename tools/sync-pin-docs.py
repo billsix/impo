@@ -11,15 +11,21 @@ import pathlib
 import re
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-ORIGINAL: re.Pattern[str] = re.compile(r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\* — the merge-base where the\n")
-CURRENT: re.Pattern[str] = re.compile(r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\*, the head of OpenStax's default branch")
+ORIGINAL: re.Pattern[str] = re.compile(
+    r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\* — the merge-base where the\n"
+)
+CURRENT: re.Pattern[str] = re.compile(
+    r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\*, the head of OpenStax's default branch"
+)
 PIN: re.Pattern[str] = re.compile(r"^PIN_SHA=([0-9a-f]{40})", re.MULTILINE)
 
 
 def main() -> None:
     """Rewrite every book doc whose stated pin is stale and report one line per book."""
     for doc in sorted(ROOT.glob("openstax/osbooks-*/CLAUDE.md")):
-        pin_match: re.Match[str] | None = PIN.search((doc.parent / "fetch.sh").read_text())
+        pin_match: re.Match[str] | None = PIN.search(
+            (doc.parent / "fetch.sh").read_text()
+        )
         assert pin_match is not None, doc
         pin: str = pin_match.group(1)
         text: str = doc.read_text()

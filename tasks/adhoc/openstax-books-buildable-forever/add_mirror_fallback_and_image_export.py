@@ -72,7 +72,11 @@ def update_fetch(path: pathlib.Path) -> str:
     found: re.Match[str] | None = OLD_COMMENT.search(text)
     if found is None or text.count(OLD_FETCH) != 1:
         return "NOT RECOGNISED"
-    text = text[: found.start()] + NEW_HEAD.format(upstream=found.group(1), name=found.group(2)) + text[found.end() :]
+    text = (
+        text[: found.start()]
+        + NEW_HEAD.format(upstream=found.group(1), name=found.group(2))
+        + text[found.end() :]
+    )
     path.write_text(text.replace(OLD_FETCH, NEW_FETCH))
     return "updated"
 
@@ -82,7 +86,11 @@ def update_makefile(path: pathlib.Path) -> str:
     text: str = path.read_text()
     if "image-export:" in text:
         return "current"
-    if text.count("\nclean:") != 1 or text.count(".PHONY: ") != 1 or "$(CONTAINER_CMD)" not in text:
+    if (
+        text.count("\nclean:") != 1
+        or text.count(".PHONY: ") != 1
+        or "$(CONTAINER_CMD)" not in text
+    ):
         return "NOT RECOGNISED"
     text = text.replace("\nclean:", "\n" + EXPORT_TARGETS + "clean:")
     path.write_text(text.replace(".PHONY: ", ".PHONY: image-export image-import ", 1))
@@ -92,7 +100,9 @@ def update_makefile(path: pathlib.Path) -> str:
 def main() -> None:
     """Update every book folder and report one line per file."""
     for folder in sorted(ROOT.glob("openstax/osbooks-*")):
-        print(f"{folder.name}: fetch.sh {update_fetch(folder / 'fetch.sh')}, Makefile {update_makefile(folder / 'Makefile')}")
+        print(
+            f"{folder.name}: fetch.sh {update_fetch(folder / 'fetch.sh')}, Makefile {update_makefile(folder / 'Makefile')}"
+        )
     for folder in sorted(ROOT.glob("trench/*")):
         if (folder / "Makefile").exists():
             print(f"{folder.name}: Makefile {update_makefile(folder / 'Makefile')}")

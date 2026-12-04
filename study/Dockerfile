@@ -5,9 +5,13 @@
 ARG BASE=localhost/osbook-study-base:latest
 FROM ${BASE}
 
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
-    --mount=type=cache,target=/var/lib/dnf \
-    dnf install -y python3-sympy && \
-    dnf clean dbcache
+# sympy and its LaTeX parsers (the antlr runtime and lark, which parse_latex
+# loads) go into the base image's /venv (first on PATH), at the versions the
+# problem-notebook image pins in notebooks/constraints.txt, so the gate and the
+# notebooks check answers with the same sympy. Fedora's python3-sympy would land
+# in the system site-packages, which the venv does not see.
+RUN --mount=type=bind,source=notebooks/constraints.txt,target=/tmp/constraints.txt \
+    /venv/bin/pip install --no-cache-dir --force-reinstall \
+        -c /tmp/constraints.txt sympy antlr4-python3-runtime lark
 
 WORKDIR /impo/study

@@ -29,6 +29,7 @@ Run (from build_web.sh, after make4ht; paths relative to cwd):
   python3 tools/split_html.py bookW.html output/html \
       --title "Elementary Differential Equations" --subtitle "Formatted by Bill Six"
 """
+
 from __future__ import annotations
 
 import argparse
@@ -55,15 +56,21 @@ class Page:
     """One output page: the front matter, or a whole chapter (with its sections)."""
 
     def __init__(
-        self, *, pid: str, number: str, title: str, body: str, is_front: bool = False
+        self,
+        *,
+        pid: str,
+        number: str,
+        title: str,
+        body: str,
+        is_front: bool = False,
     ) -> None:
-        self.pid: str = pid              # anchor id (a clean slug from tex4ht)
-        self.number: str = number        # "0.1" (front) / "1".."10" (chapter)
-        self.title: str = title          # heading text, number stripped
-        self.body: str = body            # inner content HTML (chapter heading removed,
+        self.pid: str = pid  # anchor id (a clean slug from tex4ht)
+        self.number: str = number  # "0.1" (front) / "1".."10" (chapter)
+        self.title: str = title  # heading text, number stripped
+        self.body: str = body  # inner content HTML (chapter heading removed,
         #                                  the h3.sectionHead sections left intact)
         self.is_front: bool = is_front
-        self.filename: str = ""          # assigned in document order: "NNN-slug.html"
+        self.filename: str = ""  # assigned in document order: "NNN-slug.html"
 
 
 def clean_text(inner: str) -> str:
@@ -90,7 +97,13 @@ def split_pages(body: str) -> list[Page]:
     front_body: str = FRONT_BANNER.sub("", body[:first]).strip()
     if front_body:
         pages.append(
-            Page(pid="preface", number="0.1", title="Preface", body=front_body, is_front=True)
+            Page(
+                pid="preface",
+                number="0.1",
+                title="Preface",
+                body=front_body,
+                is_front=True,
+            )
         )
 
     for i, m in enumerate(chapters):
@@ -103,7 +116,7 @@ def split_pages(body: str) -> list[Page]:
         end: int = chapters[i + 1].start() if i + 1 < len(chapters) else len(body)
         # Everything after this chapter's heading up to the next chapter -- INCLUDING
         # the chapter's h3.sectionHead sections, kept in place as the page subheadings.
-        seg: str = body[m.end():end].strip()
+        seg: str = body[m.end() : end].strip()
         pages.append(Page(pid=pid, number=number, title=title, body=seg))
 
     for n, pg in enumerate(pages, start=1):
@@ -115,21 +128,28 @@ def build_sitemap(pages: list[Page], book_title: str) -> dict[str, Any]:
     """Flat chapter list (+ front) under the book root -- the left TOC has one entry
     per page; sections are on-page (right bar), so they are NOT sitemap nodes."""
     root: dict[str, Any] = {
-        "section": {"id": "", "level": "0", "number": None,
-                    "path": "index.html", "title": book_title},
+        "section": {
+            "id": "",
+            "level": "0",
+            "number": None,
+            "path": "index.html",
+            "title": book_title,
+        },
         "subsections": [],
     }
     for pg in pages:
-        root["subsections"].append({
-            "section": {
-                "id": pg.pid,
-                "level": "2",
-                "number": pg.number,
-                "path": f"{pg.filename}#{pg.pid}",
-                "title": pg.title,
-            },
-            "subsections": [],
-        })
+        root["subsections"].append(
+            {
+                "section": {
+                    "id": pg.pid,
+                    "level": "2",
+                    "number": pg.number,
+                    "path": f"{pg.filename}#{pg.pid}",
+                    "title": pg.title,
+                },
+                "subsections": [],
+            }
+        )
     return root
 
 
@@ -208,7 +228,11 @@ def render_page(pg: Page, prev: Page | None, nxt: Page | None, book_title: str) 
     inner: str = "\n".join(
         [render_breadcrumb(book_title), heading, pg.body, render_prevnext(prev, nxt)]
     )
-    return page_shell(title_tag=htmlmod.escape(pg.title), book_title=book_title, inner=inner)
+    return page_shell(
+        title_tag=htmlmod.escape(pg.title),
+        book_title=book_title,
+        inner=inner,
+    )
 
 
 def render_index(pages: list[Page], book_title: str, subtitle: str) -> str:
@@ -235,7 +259,11 @@ def render_index(pages: list[Page], book_title: str, subtitle: str) -> str:
         "under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 "
         "Unported License (CC BY-NC-SA 3.0). © William F. Trench.</p>"
     )
-    return page_shell(title_tag=htmlmod.escape(book_title), book_title=book_title, inner=inner)
+    return page_shell(
+        title_tag=htmlmod.escape(book_title),
+        book_title=book_title,
+        inner=inner,
+    )
 
 
 def main() -> None:
@@ -262,15 +290,21 @@ def main() -> None:
         prev: Page | None = pages[idx - 1] if idx > 0 else None
         nxt: Page | None = pages[idx + 1] if idx + 1 < len(pages) else None
         (out / pg.filename).write_text(
-            render_page(pg, prev, nxt, a.title), encoding="utf-8"
+            render_page(pg, prev, nxt, a.title),
+            encoding="utf-8",
         )
 
-    (out / "index.html").write_text(render_index(pages, a.title, a.subtitle), encoding="utf-8")
+    (out / "index.html").write_text(
+        render_index(pages, a.title, a.subtitle),
+        encoding="utf-8",
+    )
     (out / "sitemap.json").write_text(
         json.dumps(build_sitemap(pages, a.title), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"split_html: wrote index.html + {len(pages)} pages (per chapter) + sitemap.json to {out}")
+    print(
+        f"split_html: wrote index.html + {len(pages)} pages (per chapter) + sitemap.json to {out}"
+    )
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ Paths are relative to the script or an explicit argument -- never container-abso
 Run:  python3 tools/normalize_master.py [path/to/MASTER.tex]
       (default: ../checkout/TRENCH_DIFFEQ.tex, relative to this script)
 """
+
 from __future__ import annotations
 
 import os
@@ -70,9 +71,14 @@ def about_this_edition() -> str:
     sha: str = os.environ.get("IMPO_COMMIT", "").strip()
     if not sha:
         try:
-            sha = subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=str(Path(__file__).resolve().parent)
-            ).decode().strip()
+            sha = (
+                subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=str(Path(__file__).resolve().parent),
+                )
+                .decode()
+                .strip()
+            )
         except (OSError, subprocess.CalledProcessError):
             sha = ""
     date: str = os.environ.get("IMPO_BUILD_DATE", "").strip()
@@ -103,7 +109,7 @@ def normalize(text: str) -> str:
     m: re.Match[str] | None = re.search(r"\\pdfbookmark\[0\]\{Preface\}", text)
     if m is None:
         raise SystemExit("normalize: Preface marker not found (front-matter cut point)")
-    body: str = text[m.start():]
+    body: str = text[m.start() :]
     # 2. Drop the manual chapter- AND section-counter setters (osbook \chapter/\section
     #    auto-number). The source stamps `\setcounter{section}{1}` at the top of some
     #    chapters BEFORE their first section, which bumps that chapter's first section to
@@ -111,7 +117,12 @@ def normalize(text: str) -> str:
     #    in \newsection's first arg, and the shim auto-numbers from it, so removing the
     #    setters makes sections number consecutively from .1. (`\setcounter{section}{#1}`
     #    inside a macro body has `#1`, not `\d+`, so it is left alone.)
-    body = re.sub(r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n", "", body, flags=re.M)
+    body = re.sub(
+        r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n",
+        "",
+        body,
+        flags=re.M,
+    )
     # 3. Body fixups:
     #    (a) \enlargethispage{1\in} -- \in is the math ∈ symbol, not a length unit;
     #        the author meant 1in.
@@ -122,7 +133,11 @@ def normalize(text: str) -> str:
     #        at origin (0,0), so re-declaring a non-zero-origin bb OFFSETS the image
     #        (down/right, overlapping the caption). Remove bb= and let graphicx use
     #        each PDF's MediaBox; the width/height/keepaspectratio still size it.
-    body = re.sub(r"bb\s*=\s*-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s*,?\s*", "", body)
+    body = re.sub(
+        r"bb\s*=\s*-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s*,?\s*",
+        "",
+        body,
+    )
     #    (c) Cap figure width at the text block. Trench sizes figures at 5.67in but
     #        the osbook measure is 5in, so wide figures overflowed the right margin
     #        (many Overfull \hbox). adjustbox's [export] `max width` key (loaded by
@@ -140,7 +155,9 @@ def normalize(text: str) -> str:
 
 
 def main() -> None:
-    default: Path = Path(__file__).resolve().parents[1] / "checkout" / "TRENCH_DIFFEQ.tex"
+    default: Path = (
+        Path(__file__).resolve().parents[1] / "checkout" / "TRENCH_DIFFEQ.tex"
+    )
     src: Path = Path(sys.argv[1]) if len(sys.argv) > 1 else default
     if not src.exists():
         raise SystemExit(f"normalize: master not found: {src}")

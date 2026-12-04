@@ -4,8 +4,8 @@
 # workflow (.github/workflows/checks.yml) -- so the two can't drift.
 #
 # Portable: runs in the toolchain image AND on a host from the repo root
-# (openstax/tooling/), needing only ruff, ty, pytest and python3-lxml on PATH.
-# No venv (system python3 from dnf), so the tools are invoked directly.
+# (openstax/tooling/), needing only ruff, ty, pytest and lxml on PATH. The image
+# puts its pinned /venv/bin first on PATH, so the tools are invoked directly.
 #
 # Runs EVERY step and fails if ANY failed (reports all the red, not just the
 # first) -- the multi-step-gate rule; `set -e` would be the wrong fix here:
