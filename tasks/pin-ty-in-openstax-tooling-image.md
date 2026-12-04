@@ -62,3 +62,6 @@ target that writes it as a `pip freeze` of a clean venv.
 - `make additive-manufacturing` (full image, TeX Live) built the PDF, EPUB and HTML
   through the converter on the venv's lxml: `PASS` in 878 s.
 - `openstax/CLAUDE.md` describes the venv, the pins and `make update-pins`.
+- `make ci-local` from the repository root, images built without the layer cache: PASS
+  `checks.yml:type-check`, PASS `checks.yml:markdown-check-format`; `release.yml`
+  skipped by name (it builds every book).
