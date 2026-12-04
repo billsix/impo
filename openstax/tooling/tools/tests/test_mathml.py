@@ -53,9 +53,9 @@ def test_nonstretchy_paren_before_piecewise_stays_plain() -> None:
         "<mrow><mo>{</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr>"
         "<mtr><mtd><mn>2</mn></mtd></mtr></mtable></mrow></mrow>"
     )
-    assert r"\left(" not in out               # no stretched f-paren
+    assert r"\left(" not in out  # no stretched f-paren
     assert "f(x)" in out.replace(" ", "")
-    assert r"\left\{" in out                   # piecewise brace still stretchy
+    assert r"\left\{" in out  # piecewise brace still stretchy
 
 
 def test_content_mathml_fraction_of_a_sum() -> None:
@@ -71,12 +71,16 @@ def test_content_mathml_conjugate_is_an_overline() -> None:
 
 
 def test_content_mathml_sum_of_a_power_of_a_named_quantity() -> None:
-    fragment: str = "<apply><sum/><apply><power/><ci>residual</ci><cn>2</cn></apply></apply>"
+    fragment: str = (
+        "<apply><sum/><apply><power/><ci>residual</ci><cn>2</cn></apply></apply>"
+    )
     assert _latex(fragment) == r"\sum {\mathrm{residual}}^{2}"
 
 
 def test_content_mathml_groups_a_sum_inside_a_product() -> None:
-    fragment: str = "<apply><times/><cn>2</cn><apply><minus/><ci>a</ci><ci>b</ci></apply></apply>"
+    fragment: str = (
+        "<apply><times/><cn>2</cn><apply><minus/><ci>a</ci><ci>b</ci></apply></apply>"
+    )
     assert _latex(fragment) == r"2 \cdot \left(a - b\right)"
 
 

@@ -28,6 +28,7 @@ args (true for Trench's titles); ~14 math constructs per chapter (mostly `\eqno`
 `\left/...\right.`) still fall back to raw TeX under --mathml -- a small tail to
 rewrite (`\eqno{X}`->`\tag{X}`) when polishing EPUB.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -81,7 +82,9 @@ def extract_body(s: str) -> str:
 
 def rewrite_sectioning(s: str) -> str:
     s = s.replace(r"\chaptertitle{", r"\chapter{")
-    s = re.sub(r"\\newsection\s*\{[^}]*\}\s*\{[^}]*\}\s*\{([^}]*)\}", r"\\section{\1}", s)
+    s = re.sub(
+        r"\\newsection\s*\{[^}]*\}\s*\{[^}]*\}\s*\{([^}]*)\}", r"\\section{\1}", s
+    )
     s = re.sub(r"\\sectiontitle\s*\{[^}]*\}", "", s)
     # Drop the manual chapter- AND section-counter setters, exactly as
     # normalize_master.py does for the PDF. `\setcounter{chapter}{N}` before each
@@ -89,7 +92,9 @@ def rewrite_sectioning(s: str) -> str:
     # `\setcounter{section}{1}` before a chapter's first section bumps it to ".2"
     # (Chapter 2 started at 2.2). \chapter/\section auto-number from \newsection's real
     # first arg once the setters are gone, so sections run 2.1, 2.2, ... consecutively.
-    s = re.sub(r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n", "", s, flags=re.M)
+    s = re.sub(
+        r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n", "", s, flags=re.M
+    )
     # Drop the back-of-book index (tindex): it is page-number based and useless on
     # the web (no pages; use browser search), and pandoc has no binding for it.
     s = re.sub(r"\\begin\{tindex\}.*?\\end\{tindex\}", "", s, flags=re.DOTALL)
@@ -104,18 +109,31 @@ def strip_comments(s: str) -> str:
 
 def main() -> None:
     ap: argparse.ArgumentParser = argparse.ArgumentParser()
-    ap.add_argument("body", help="source LaTeX body (chapter extract or full-book body)")
+    ap.add_argument(
+        "body", help="source LaTeX body (chapter extract or full-book body)"
+    )
     ap.add_argument("-o", "--out", required=True)
-    ap.add_argument("-d", "--defs", default=str(Path(__file__).resolve().parent / "pandoc-defs.tex"))
-    ap.add_argument("--frac", action="store_true", help="convert \\over -> \\frac (EPUB/MathML path)")
+    ap.add_argument(
+        "-d", "--defs", default=str(Path(__file__).resolve().parent / "pandoc-defs.tex")
+    )
+    ap.add_argument(
+        "--frac",
+        action="store_true",
+        help="convert \\over -> \\frac (EPUB/MathML path)",
+    )
     a: argparse.Namespace = ap.parse_args()
 
-    body: str = rewrite_sectioning(extract_body(Path(a.body).read_text(encoding="utf-8")))
+    body: str = rewrite_sectioning(
+        extract_body(Path(a.body).read_text(encoding="utf-8"))
+    )
     if a.frac:
         n: int
         unresolved: list[int]
         body, n, unresolved = over_convert(body)
-        print(f"web_preprocess: converted {n} \\over; {len(unresolved)} unresolved", file=sys.stderr)
+        print(
+            f"web_preprocess: converted {n} \\over; {len(unresolved)} unresolved",
+            file=sys.stderr,
+        )
     defs: str = strip_comments(Path(a.defs).read_text(encoding="utf-8"))
 
     # Packages Trench's body needs. pandoc ignores \usepackage, but make4ht (real
@@ -129,8 +147,13 @@ def main() -> None:
     )
     # "About This Edition" colophon first in the body (front matter, before the Preface).
     out: str = (
-        "\\documentclass{book}\n" + pkgs + defs + "\n\\begin{document}\n"
-        + about_this_edition() + body + "\n\\end{document}\n"
+        "\\documentclass{book}\n"
+        + pkgs
+        + defs
+        + "\n\\begin{document}\n"
+        + about_this_edition()
+        + body
+        + "\n\\end{document}\n"
     )
     Path(a.out).write_text(out, encoding="utf-8")
     print(f"web_preprocess: wrote {a.out}")

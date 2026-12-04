@@ -19,6 +19,7 @@ Two passes over a book's site dir:
 
 Usage:  python3 build_xref_links.py <output-site-dir>
 """
+
 from __future__ import annotations
 
 import glob
@@ -70,7 +71,9 @@ def label_map(pages: list[str]) -> dict[str, str]:
             if "envhead" not in (span.get("class") or ""):
                 continue
             text = "".join(span.itertext())
-            m = re.match(r"\s*(Figure|Table|Example|Equation)\s+(\d+(?:\.\d+)*)\.", text)
+            m = re.match(
+                r"\s*(Figure|Table|Example|Equation)\s+(\d+(?:\.\d+)*)\.", text
+            )
             if not m:
                 continue
             key = "%s %s" % (m.group(1), m.group(2))
@@ -109,7 +112,7 @@ def link_text(text: str, ref_map: dict[str, str], cur_page: str):
         href = target
         if target.split("#", 1)[0] == cur_page and "#" in target:
             href = "#" + target.split("#", 1)[1]
-        frags.append(text[last:m.start()])
+        frags.append(text[last : m.start()])
         a = etree.Element("a")
         a.set("href", href)
         a.text = m.group(0)
@@ -181,8 +184,10 @@ def main(argv: list[str]) -> int:
     ref_map = section_map(site)
     ref_map.update(label_map(pages))
     total = sum(rewrite_page(pg, ref_map) for pg in pages)
-    print("build_xref_links: linked %d internal refs across %d pages in %s"
-          % (total, len(pages), site))
+    print(
+        "build_xref_links: linked %d internal refs across %d pages in %s"
+        % (total, len(pages), site)
+    )
     return 0
 
 

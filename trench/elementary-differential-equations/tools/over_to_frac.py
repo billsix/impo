@@ -20,13 +20,16 @@ numbers, so the maintainer can eyeball). The pinned source never changes.
 
 Run:  python3 tools/over_to_frac.py <in.tex> [out.tex]
 """
+
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
 
-OVER: re.Pattern[str] = re.compile(r"\\over(?![a-zA-Z])")   # \over as a whole control word
+OVER: re.Pattern[str] = re.compile(
+    r"\\over(?![a-zA-Z])"
+)  # \over as a whole control word
 
 
 def _group_start(s: str, i: int) -> tuple[int, str] | None:
@@ -110,7 +113,11 @@ def main() -> None:
     if len(sys.argv) < 2:
         raise SystemExit("usage: over_to_frac.py <in.tex> [out.tex]")
     src: Path = Path(sys.argv[1])
-    out: Path = Path(sys.argv[2]) if len(sys.argv) > 2 else src.with_name(src.stem + "-frac.tex")
+    out: Path = (
+        Path(sys.argv[2])
+        if len(sys.argv) > 2
+        else src.with_name(src.stem + "-frac.tex")
+    )
     text: str = src.read_text(encoding="utf-8")
     new: str
     n: int

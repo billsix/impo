@@ -787,8 +787,14 @@ def _norm_math(s: str) -> str:
     # the PDF build, so map them to the LaTeX2e math-font commands. \rm{X} -> \mathrm{X}
     # is exact for the argument form these carry (\sc/\sl have no math analogue -> mathrm/mathit).
     _FONT2E: tuple[tuple[str, str], ...] = (
-        ("rm", "mathrm"), ("bf", "mathbf"), ("it", "mathit"), ("sf", "mathsf"),
-        ("tt", "mathtt"), ("cal", "mathcal"), ("sc", "mathrm"), ("sl", "mathit"),
+        ("rm", "mathrm"),
+        ("bf", "mathbf"),
+        ("it", "mathit"),
+        ("sf", "mathsf"),
+        ("tt", "mathtt"),
+        ("cal", "mathcal"),
+        ("sc", "mathrm"),
+        ("sl", "mathit"),
     )
     for _old, _new in _FONT2E:
         s = s.replace("\\" + _old + "{", "\\" + _new + "{")
@@ -936,7 +942,9 @@ def mml(node: _Element) -> str:
     txt: str = node.text or ""
 
     if tag == "mrow":
-        fenced: str | None = _fenced_row(node)  # {system} -> stretchy \left\{ ... \right.
+        fenced: str | None = _fenced_row(
+            node
+        )  # {system} -> stretchy \left\{ ... \right.
         return fenced if fenced is not None else mml_children(node)
     if tag == "math" or tag == "mstyle" or tag == "semantics":
         return mml_children(node)
@@ -1159,10 +1167,17 @@ def mml(node: _Element) -> str:
         name: str = (txt or "").strip()
         if not name:
             return mml_children(node)
-        return r"\mathrm{%s}" % name if len(name) > 1 and name.isalpha() else _esc_math_lit(name)
+        return (
+            r"\mathrm{%s}" % name
+            if len(name) > 1 and name.isalpha()
+            else _esc_math_lit(name)
+        )
     if tag == "infinity":
         return r"\infty"
-    if tag in ("apply", "reln"):  # <reln> is the older spelling of <apply> for a relation
+    if tag in (
+        "apply",
+        "reln",
+    ):  # <reln> is the older spelling of <apply> for a relation
         return _content_apply(node)
     # fallback
     warn_unknown("m:" + (tag or "?"))
@@ -1195,7 +1210,9 @@ def _content_apply(node: _Element) -> str:
 
     def grouped(operand: _Element) -> str:
         rendered: str = mml(operand)
-        compound: bool = local(operand.tag) == "apply" and local(next(iter(operand)).tag) in ("plus", "minus")
+        compound: bool = local(operand.tag) == "apply" and local(
+            next(iter(operand)).tag
+        ) in ("plus", "minus")
         return r"\left(%s\right)" % rendered if compound else rendered
 
     plain: list[str] = [mml(operand) for operand in operands]
@@ -1205,7 +1222,9 @@ def _content_apply(node: _Element) -> str:
         case "plus":
             return " + ".join(plain)
         case "minus":
-            return "-" + grouped(operands[0]) if len(operands) == 1 else " - ".join(plain)
+            return (
+                "-" + grouped(operands[0]) if len(operands) == 1 else " - ".join(plain)
+            )
         case "times":
             return r" \cdot ".join(grouped(operand) for operand in operands)
         case "divide" if len(operands) == 2:
@@ -1605,7 +1624,14 @@ def inline_element(node: _Element, labels: set[str]) -> str:
             # is a one-line listing; inside a sentence it is inline code.
             container: _Element | None = node.getparent()
             in_sentence: bool = container is not None and local(container.tag) in (
-                "para", "item", "entry", "title", "caption", "emphasis", "link", "term",
+                "para",
+                "item",
+                "entry",
+                "title",
+                "caption",
+                "emphasis",
+                "link",
+                "term",
             )
             if not in_sentence and not _CELL_MODE:
                 return "\n\\begin{oscode}\n%s\n\\end{oscode}\n" % body.strip()
@@ -2282,24 +2308,64 @@ def block_element(node: _Element, labels: set[str], depth: int) -> str:
     return blocks(node, labels, depth)
 
 
-SECT: dict[int, str] = {1: "section", 2: "subsection", 3: "subsubsection", 4: "paragraph"}
+SECT: dict[int, str] = {
+    1: "section",
+    2: "subsection",
+    3: "subsubsection",
+    4: "paragraph",
+}
 
 # Greek / common math tokens spelled out for a PDF-bookmark string (below).
 _MATH_ASCII: dict[str, str] = {
-    r"\alpha": "alpha", r"\beta": "beta", r"\gamma": "gamma", r"\delta": "delta",
-    r"\epsilon": "epsilon", r"\varepsilon": "epsilon", r"\zeta": "zeta",
-    r"\eta": "eta", r"\theta": "theta", r"\vartheta": "theta", r"\iota": "iota",
-    r"\kappa": "kappa", r"\lambda": "lambda", r"\mu": "mu", r"\nu": "nu",
-    r"\xi": "xi", r"\pi": "pi", r"\rho": "rho", r"\sigma": "sigma",
-    r"\tau": "tau", r"\upsilon": "upsilon", r"\phi": "phi", r"\varphi": "phi",
-    r"\chi": "chi", r"\psi": "psi", r"\omega": "omega",
-    r"\Gamma": "Gamma", r"\Delta": "Delta", r"\Theta": "Theta",
-    r"\Lambda": "Lambda", r"\Xi": "Xi", r"\Pi": "Pi", r"\Sigma": "Sigma",
-    r"\Phi": "Phi", r"\Psi": "Psi", r"\Omega": "Omega",
-    r"\times": "x", r"\cdot": ".", r"\pm": "+/-", r"\to": "->",
-    r"\rightarrow": "->", r"\leftarrow": "<-", r"\infty": "infinity",
-    r"\prime": "'", r"\circ": "deg", r"\degree": "deg",
+    r"\alpha": "alpha",
+    r"\beta": "beta",
+    r"\gamma": "gamma",
+    r"\delta": "delta",
+    r"\epsilon": "epsilon",
+    r"\varepsilon": "epsilon",
+    r"\zeta": "zeta",
+    r"\eta": "eta",
+    r"\theta": "theta",
+    r"\vartheta": "theta",
+    r"\iota": "iota",
+    r"\kappa": "kappa",
+    r"\lambda": "lambda",
+    r"\mu": "mu",
+    r"\nu": "nu",
+    r"\xi": "xi",
+    r"\pi": "pi",
+    r"\rho": "rho",
+    r"\sigma": "sigma",
+    r"\tau": "tau",
+    r"\upsilon": "upsilon",
+    r"\phi": "phi",
+    r"\varphi": "phi",
+    r"\chi": "chi",
+    r"\psi": "psi",
+    r"\omega": "omega",
+    r"\Gamma": "Gamma",
+    r"\Delta": "Delta",
+    r"\Theta": "Theta",
+    r"\Lambda": "Lambda",
+    r"\Xi": "Xi",
+    r"\Pi": "Pi",
+    r"\Sigma": "Sigma",
+    r"\Phi": "Phi",
+    r"\Psi": "Psi",
+    r"\Omega": "Omega",
+    r"\times": "x",
+    r"\cdot": ".",
+    r"\pm": "+/-",
+    r"\to": "->",
+    r"\rightarrow": "->",
+    r"\leftarrow": "<-",
+    r"\infty": "infinity",
+    r"\prime": "'",
+    r"\circ": "deg",
+    r"\degree": "deg",
 }
+
+
 def _title_to_ascii(s: str) -> str:
     """Best-effort plain-text rendering of a section title for a hyperref
     PDF-bookmark string: spell out greek, drop every LaTeX command and all
@@ -2515,9 +2581,7 @@ def render_figure(node: _Element, labels: set[str]) -> str:
     capt: str = inline(cap, labels).strip() if cap is not None else ""
     capt = re.sub(r"\s+", " ", capt.replace(r"\NLBREAK", " ")).strip()
     capt = _defootnote(capt)
-    capt = re.sub(
-        _CIRCLED_CLASS, lambda m: "(%s)" % _CIRCLED_TO_PLAIN[m.group()], capt
-    )
+    capt = re.sub(_CIRCLED_CLASS, lambda m: "(%s)" % _CIRCLED_TO_PLAIN[m.group()], capt)
     lab: str = "\\label{%s}" % mklabel(eid) if eid else ""
     inc: str = "\\includegraphics[width=\\maxfigwidth]{%s}" % src if src else ""
     # non-floating (works inside theorem/example boxes, and is faithful to the
@@ -2541,7 +2605,11 @@ def _frame_link(node: _Element, labels: set[str]) -> str:
     if not address.startswith(("http://", "https://")):
         return ""
     note: _Element | None = next(
-        (ancestor for ancestor in node.iterancestors() if local(ancestor.tag) == "note"),
+        (
+            ancestor
+            for ancestor in node.iterancestors()
+            if local(ancestor.tag) == "note"
+        ),
         None,
     )
     title: _Element | None = get_title(note) if note is not None else None
@@ -2771,8 +2839,20 @@ def render_rule(node: _Element, labels: set[str], depth: int) -> str:
 # Elements a table that breaks across pages (longtable) cannot sit in: a box, a
 # list, a two-column run of exercises, another table.
 _UNBREAKABLE_PARENTS: set[str] = {
-    "note", "example", "exercise", "problem", "solution", "commentary", "list",
-    "item", "entry", "quote", "figure", "rule", "footnote", "caption",
+    "note",
+    "example",
+    "exercise",
+    "problem",
+    "solution",
+    "commentary",
+    "list",
+    "item",
+    "entry",
+    "quote",
+    "figure",
+    "rule",
+    "footnote",
+    "caption",
 }
 
 
@@ -2824,7 +2904,9 @@ def prose_column_shares(tgroup: _Element, ncols: int) -> list[float] | None:
                 )
             ).split()
             longest[index] = max(longest[index], len(" ".join(words)))
-            longest_word[index] = max([longest_word[index]] + [len(word) for word in words])
+            longest_word[index] = max(
+                [longest_word[index]] + [len(word) for word in words]
+            )
     if sum(longest) <= 90 or max(longest) <= 40:
         return None
     weights: list[int] = [
@@ -2925,7 +3007,9 @@ def render_table(node: _Element, labels: set[str]) -> str:
     thead: _Element | None = tgroup.find(C + "thead")
     tbody: _Element | None = tgroup.find(C + "tbody")
     if shares is not None:
-        return _render_prose_table(node, labels, shares, aligns[:ncols], thead, tbody, render_rows)
+        return _render_prose_table(
+            node, labels, shares, aligns[:ncols], thead, tbody, render_rows
+        )
     if not in_cell:
         # OpenStax grid: teal rules, teal header row (white bold), bold row labels.
         aa: list[str] = aligns[:ncols]
@@ -3000,7 +3084,9 @@ def _render_prose_table(
     across pages and repeats its header; inside a box, a list or an exercise,
     where a longtable cannot go, it is a tabular in one piece."""
     setting: dict[str, str] = {
-        "l": "\\raggedright", "c": "\\centering", "r": "\\raggedleft",
+        "l": "\\raggedright",
+        "c": "\\centering",
+        "r": "\\raggedleft",
     }
     columns: list[str] = [
         ">{%s%s\\arraybackslash}p{%.3f\\linewidth}"
@@ -3045,8 +3131,13 @@ def _render_prose_table(
         )
         caption = "%s\\label{%s}" % (capcmd, mklabel(eid))
     if breakable:
-        return table + ("\n\\begin{center}\n%s\n\\end{center}" % caption if caption else "")
-    return "\\begin{center}\n%s%s\n\\end{center}" % (table, "\n" + caption if caption else "")
+        return table + (
+            "\n\\begin{center}\n%s\n\\end{center}" % caption if caption else ""
+        )
+    return "\\begin{center}\n%s%s\n\\end{center}" % (
+        table,
+        "\n" + caption if caption else "",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -3228,7 +3319,9 @@ def convert_collection(slug: str) -> tuple[str, list[str]]:
         title = t.text
         break
     declared: _Element | None = next(iter(root.iter(MD + "license")), None)
-    licence: tuple[str, str, str] = licences.licence_from_url("" if declared is None else declared.get("url") or "")
+    licence: tuple[str, str, str] = licences.licence_from_url(
+        "" if declared is None else declared.get("url") or ""
+    )
     content: _Element | None = root.find(COL + "content")
     if content is None:
         content = root.find("{*}content")
@@ -3339,7 +3432,9 @@ def convert_collection(slug: str) -> tuple[str, list[str]]:
     for mid in module_ids:
         write_module(mid)
 
-    master: str = build_master(slug, title or slug, front_lines, main_lines, back_lines, licence)
+    master: str = build_master(
+        slug, title or slug, front_lines, main_lines, back_lines, licence
+    )
     mpath: str = os.path.join(ROOT, "latex", "%s.tex" % slug)
     with open(mpath, "w") as f:
         f.write(master)
@@ -3414,7 +3509,9 @@ def build_master(
 ) -> str:
     # "About This Edition" colophon is the FIRST front-matter unit (before the
     # Preface): an unnumbered heading kept in the TOC (secnumdepth is -10 here).
-    front: str = about_this_edition(esc_text(title), licence) + "\n" + "\n".join(front_lines)
+    front: str = (
+        about_this_edition(esc_text(title), licence) + "\n" + "\n".join(front_lines)
+    )
     main: str = "\n".join(main_lines)
     back: str = "\n".join(back_lines)
     return (
@@ -3440,7 +3537,8 @@ def build_master(
         "%% back-matter units: unnumbered (\\backmatter)\n"
         "%s\n"
         "\\printanswerkey\n"
-        "\\end{document}\n" % (slug, esc_text(title), licence_page(licence), front, main, back)
+        "\\end{document}\n"
+        % (slug, esc_text(title), licence_page(licence), front, main, back)
     )
 
 

@@ -176,7 +176,9 @@ def test_empty_label_sets_nothing() -> None:
 
 
 def test_paragraph_of_only_line_breaks_leaves_no_line_break() -> None:
-    assert c.cleanup_latex("Before.\n\n \\NLBREAK  \\NLBREAK  \\NLBREAK \n\nAfter.").split() == [
+    assert c.cleanup_latex(
+        "Before.\n\n \\NLBREAK  \\NLBREAK  \\NLBREAK \n\nAfter."
+    ).split() == [
         "Before.",
         "After.",
     ]
@@ -204,33 +206,42 @@ def test_link_to_a_module_with_words_keeps_them() -> None:
     node: etree._Element = _content(
         '<para>The <link document="m123">Electoral College</link> meets.</para>'
     )
-    assert c.flow(node, set()) == "\nThe \\hyperref[mod:m123]{Electoral College} meets.\n"
+    assert (
+        c.flow(node, set()) == "\nThe \\hyperref[mod:m123]{Electoral College} meets.\n"
+    )
 
 
 def test_misencoded_punctuation_is_put_right() -> None:
-    assert c.esc_text("don\x92t \x93stop\x94 \x96 now") == c.esc_text("don’t “stop” – now")
+    assert c.esc_text("don\x92t \x93stop\x94 \x96 now") == c.esc_text(
+        "don’t “stop” – now"
+    )
     assert c.esc_text("Since \uf061 > p") == c.esc_text("Since α > p")
     assert c.esc_text("â€œIntroâ€\x9d animalsâ€™") == c.esc_text("“Intro” animals’")
 
 
 _PROSE_ROW: str = (
-    "<row><entry>Oral</entry><entry>" + "Tablets or liquids that are swallowed. " * 5 + "</entry></row>"
+    "<row><entry>Oral</entry><entry>"
+    + "Tablets or liquids that are swallowed. " * 5
+    + "</entry></row>"
 )
 
 
 def test_table_of_prose_wraps_and_breaks_across_pages() -> None:
     node: etree._Element = _content(
-        "<table><tgroup cols=\"2\"><thead><row><entry>Route</entry><entry>Description</entry></row></thead>"
+        '<table><tgroup cols="2"><thead><row><entry>Route</entry><entry>Description</entry></row></thead>'
         "<tbody>%s</tbody></tgroup></table>" % _PROSE_ROW
     )
     rendered: str = c.flow(node, set())
-    assert "\\begin{longtable}{|>{\\bfseries\\raggedright\\arraybackslash}p{" in rendered
+    assert (
+        "\\begin{longtable}{|>{\\bfseries\\raggedright\\arraybackslash}p{" in rendered
+    )
     assert "\\endhead" in rendered and "\\resizebox" not in rendered
 
 
 def test_table_of_prose_in_a_note_stays_in_one_piece() -> None:
     node: etree._Element = _content(
-        "<note><table><tgroup cols=\"2\"><tbody>%s</tbody></tgroup></table></note>" % _PROSE_ROW
+        '<note><table><tgroup cols="2"><tbody>%s</tbody></tgroup></table></note>'
+        % _PROSE_ROW
     )
     rendered: str = c.flow(node, set())
     assert "\\begin{tabular}{|>{\\bfseries\\raggedright\\arraybackslash}p{" in rendered
@@ -239,16 +250,20 @@ def test_table_of_prose_in_a_note_stays_in_one_piece() -> None:
 
 def test_table_of_numbers_keeps_its_natural_width() -> None:
     node: etree._Element = _content(
-        "<table><tgroup cols=\"2\"><tbody><row><entry>x</entry><entry>1.5</entry></row></tbody></tgroup></table>"
+        '<table><tgroup cols="2"><tbody><row><entry>x</entry><entry>1.5</entry></row></tbody></tgroup></table>'
     )
     rendered: str = c.flow(node, set())
-    assert "\\begin{tabular}{|>{\\bfseries}l|l|}" in rendered and "\\resizebox" in rendered
+    assert (
+        "\\begin{tabular}{|>{\\bfseries}l|l|}" in rendered and "\\resizebox" in rendered
+    )
 
 
 def test_line_break_in_a_wrapping_cell_is_kept() -> None:
-    row: str = "<row><entry>Drug<newline/>Class</entry><entry>%s</entry></row>" % ("Long words here. " * 10)
+    row: str = "<row><entry>Drug<newline/>Class</entry><entry>%s</entry></row>" % (
+        "Long words here. " * 10
+    )
     node: etree._Element = _content(
-        "<table><tgroup cols=\"2\"><tbody>%s</tbody></tgroup></table>" % row
+        '<table><tgroup cols="2"><tbody>%s</tbody></tgroup></table>' % row
     )
     assert "Drug \\OScellbreak Class" in c.flow(node, set())
 
