@@ -107,7 +107,7 @@ def test_literacy_numbering_puts_part_a_first() -> None:
 def test_cliffnotes_check_catches_a_wrong_answer() -> None:
     item: cliffnotes.Problem = cliffnotes.Problem("p", "", "2 + 2", "5", "", "value")
     guide: cliffnotes.Guide = cliffnotes.Guide(
-        "t", "T", "", "", [cliffnotes.Chapter("C", [], ["r"], [item], [item])]
+        "t", "T", "", "", [cliffnotes.Chapter("C", [], ["r"], [item], [item])],
     )
     assert len(cliffnotes.check(guide)) == 2
 

@@ -72,7 +72,7 @@ def label_map(pages: list[str]) -> dict[str, str]:
                 continue
             text = "".join(span.itertext())
             m = re.match(
-                r"\s*(Figure|Table|Example|Equation)\s+(\d+(?:\.\d+)*)\.", text
+                r"\s*(Figure|Table|Example|Equation)\s+(\d+(?:\.\d+)*)\.", text,
             )
             if not m:
                 continue

@@ -172,7 +172,7 @@ def same_form(first: Value, second: Value) -> bool:
     factor: Value
     for factor in factors(first):
         match_index: int | None = next(
-            (i for i, other in enumerate(remaining) if equal(factor, other)), None
+            (i for i, other in enumerate(remaining) if equal(factor, other)), None,
         )
         if match_index is None:
             return False

@@ -69,7 +69,7 @@ def discover_targets() -> dict[str, str]:
             continue
         try:
             tree: etree._ElementTree = etree.parse(
-                path, etree.XMLParser(recover=True, huge_tree=True)
+                path, etree.XMLParser(recover=True, huge_tree=True),
             )
         except Exception as e:  # noqa: BLE001
             print("  WARN parse %s: %s" % (mid, e))
@@ -89,7 +89,7 @@ def discover_targets() -> dict[str, str]:
 
 
 def http_get(
-    url: str, want_bytes: bool = False, tries: int = 5
+    url: str, want_bytes: bool = False, tries: int = 5,
 ) -> tuple[bytes | str, str]:
     """GET with exponential backoff; give up immediately on 4xx."""
     delay: float = 1.0
@@ -97,7 +97,7 @@ def http_get(
     for attempt in range(1, tries + 1):
         try:
             req: urllib.request.Request = urllib.request.Request(
-                url, headers={"User-Agent": UA}
+                url, headers={"User-Agent": UA},
             )
             with urllib.request.urlopen(req, timeout=30) as r:
                 data: bytes = r.read()

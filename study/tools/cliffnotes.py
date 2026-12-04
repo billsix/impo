@@ -213,7 +213,7 @@ def guide_tex(guide: Guide) -> str:
     return "".join(
         [
             studytex.preamble(
-                guide.title, "rules, worked examples and practice, chapter by chapter"
+                guide.title, "rules, worked examples and practice, chapter by chapter",
             ),
             "{\\small %s\\par}\n\\tableofcontents*\n" % licence_note(guide),
             *(chapter_tex(i, c) for i, c in enumerate(guide.chapters, start=1)),

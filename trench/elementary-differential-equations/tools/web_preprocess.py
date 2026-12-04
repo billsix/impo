@@ -83,7 +83,7 @@ def extract_body(s: str) -> str:
 def rewrite_sectioning(s: str) -> str:
     s = s.replace(r"\chaptertitle{", r"\chapter{")
     s = re.sub(
-        r"\\newsection\s*\{[^}]*\}\s*\{[^}]*\}\s*\{([^}]*)\}", r"\\section{\1}", s
+        r"\\newsection\s*\{[^}]*\}\s*\{[^}]*\}\s*\{([^}]*)\}", r"\\section{\1}", s,
     )
     s = re.sub(r"\\sectiontitle\s*\{[^}]*\}", "", s)
     # Drop the manual chapter- AND section-counter setters, exactly as
@@ -93,7 +93,7 @@ def rewrite_sectioning(s: str) -> str:
     # (Chapter 2 started at 2.2). \chapter/\section auto-number from \newsection's real
     # first arg once the setters are gone, so sections run 2.1, 2.2, ... consecutively.
     s = re.sub(
-        r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n", "", s, flags=re.M
+        r"^[ \t]*\\setcounter\{(?:chapter|section)\}\{\d+\}[ \t]*\n", "", s, flags=re.M,
     )
     # Drop the back-of-book index (tindex): it is page-number based and useless on
     # the web (no pages; use browser search), and pandoc has no binding for it.
@@ -110,11 +110,11 @@ def strip_comments(s: str) -> str:
 def main() -> None:
     ap: argparse.ArgumentParser = argparse.ArgumentParser()
     ap.add_argument(
-        "body", help="source LaTeX body (chapter extract or full-book body)"
+        "body", help="source LaTeX body (chapter extract or full-book body)",
     )
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument(
-        "-d", "--defs", default=str(Path(__file__).resolve().parent / "pandoc-defs.tex")
+        "-d", "--defs", default=str(Path(__file__).resolve().parent / "pandoc-defs.tex"),
     )
     ap.add_argument(
         "--frac",

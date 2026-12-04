@@ -33,13 +33,13 @@ SitemapNode: TypeAlias = dict[str, Any]
 IndexEntry: TypeAlias = dict[str, str]
 
 INDEX_DIR: str = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "crossbook", "index"
+    os.path.dirname(os.path.abspath(__file__)), "crossbook", "index",
 )
 MODULE_IN_PAGE: re.Pattern[str] = re.compile(r"mod:(m\d+)")
 
 
 def chapter_entries(
-    chapter_number: str, sections: list[SitemapNode]
+    chapter_number: str, sections: list[SitemapNode],
 ) -> dict[str, IndexEntry]:
     """Index one numbered chapter's sections under their official numbers.
 

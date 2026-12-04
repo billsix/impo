@@ -134,7 +134,7 @@ def normalize(text: str) -> str:
     #        (down/right, overlapping the caption). Remove bb= and let graphicx use
     #        each PDF's MediaBox; the width/height/keepaspectratio still size it.
     body = re.sub(
-        r"bb\s*=\s*-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s*,?\s*", "", body
+        r"bb\s*=\s*-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s*,?\s*", "", body,
     )
     #    (c) Cap figure width at the text block. Trench sizes figures at 5.67in but
     #        the osbook measure is 5in, so wide figures overflowed the right margin

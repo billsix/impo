@@ -43,7 +43,7 @@ EXERCISE: re.Pattern[str] = re.compile(r"\\begin\{exercise\}(.*?)\\end\{exercise
 ANSWER: re.Pattern[str] = re.compile(r"\\begin\{answer\}(.*?)\\end\{answer\}", re.S)
 SUBSECTION: re.Pattern[str] = re.compile(r"\\subsection\*?\{([^}]*)\}")
 INSTRUCTION: re.Pattern[str] = re.compile(
-    r"(?:In|For) the following exercises?,?\s+(.*?)(?:\.|:)(?:\s|$)", re.S
+    r"(?:In|For) the following exercises?,?\s+(.*?)(?:\.|:)(?:\s|$)", re.S,
 )
 
 

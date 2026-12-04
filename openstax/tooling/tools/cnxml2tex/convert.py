@@ -276,7 +276,7 @@ _GREEK_CAP_LATIN: dict[int, str] = {
 }
 
 _RAW_LATEX_ENV: re.Pattern[str] = re.compile(
-    r"\\begin\{([a-zA-Z*]+)\}.*?\\end\{\1\}", re.DOTALL
+    r"\\begin\{([a-zA-Z*]+)\}.*?\\end\{\1\}", re.DOTALL,
 )
 
 
@@ -1746,7 +1746,7 @@ def cleanup_latex(s: str) -> str:
     s = re.sub(r"(\\\\)(\s*)\[", r"\1\2{}[", s)
     s = re.sub(r"\n{3,}", "\n\n", s)
     s = s.replace(
-        _MNL, r"\,"
+        _MNL, r"\,",
     )  # backstop: any unpromoted newline sentinel -> thin space
     return s
 
@@ -2635,7 +2635,7 @@ def render_media(node: _Element, labels: set[str]) -> str:
 
 
 def _problem_solution(
-    node: _Element, labels: set[str], depth: int
+    node: _Element, labels: set[str], depth: int,
 ) -> tuple[_Element | None, list[_Element], str]:
     prob: _Element | None = node.find(C + "problem")
     sols: list[_Element] = node.findall(C + "solution")
@@ -3008,7 +3008,7 @@ def render_table(node: _Element, labels: set[str]) -> str:
     tbody: _Element | None = tgroup.find(C + "tbody")
     if shares is not None:
         return _render_prose_table(
-            node, labels, shares, aligns[:ncols], thead, tbody, render_rows
+            node, labels, shares, aligns[:ncols], thead, tbody, render_rows,
         )
     if not in_cell:
         # OpenStax grid: teal rules, teal header row (white bold), bold row labels.
@@ -3058,7 +3058,7 @@ def render_table(node: _Element, labels: set[str]) -> str:
         cap: str = ""
         if title_el is not None:
             cap = re.sub(
-                r"\s+", " ", inline(title_el, labels).replace("\\NLBREAK", " ")
+                r"\s+", " ", inline(title_el, labels).replace("\\NLBREAK", " "),
             ).strip()
             cap = _defootnote(cap)
         capcmd: str = (
@@ -3123,7 +3123,7 @@ def _render_prose_table(
         cap: str = ""
         if title_el is not None:
             cap = re.sub(
-                r"\s+", " ", inline(title_el, labels).replace("\\NLBREAK", " ")
+                r"\s+", " ", inline(title_el, labels).replace("\\NLBREAK", " "),
             ).strip()
             cap = _defootnote(cap)
         capcmd: str = (
@@ -3157,7 +3157,7 @@ def collect_targets(tree: _ElementTree) -> set[str]:
 # --------------------------------------------------------------------------
 def parse(path: str) -> _ElementTree:
     p: etree.XMLParser = etree.XMLParser(
-        huge_tree=True, recover=True, resolve_entities=False
+        huge_tree=True, recover=True, resolve_entities=False,
     )
     return etree.parse(path, p)
 
@@ -3371,7 +3371,7 @@ def convert_collection(slug: str) -> tuple[str, list[str]]:
     BACK_UNITS: set[str] = {"research in practice", "appendix"}
 
     def handle(
-        elem: Iterable[_Element], out: list[str], mode: str, level: int = 0
+        elem: Iterable[_Element], out: list[str], mode: str, level: int = 0,
     ) -> None:
         for ch in elem:
             lt: str | None = local(ch.tag)
@@ -3418,7 +3418,7 @@ def convert_collection(slug: str) -> tuple[str, list[str]]:
                 else "main"
             )
             out: list[str] = {"front": front_lines, "back": back_lines}.get(
-                mode, main_lines
+                mode, main_lines,
             )
             handle([ch], out, mode, level=0)
         elif lt == "module":
@@ -3433,7 +3433,7 @@ def convert_collection(slug: str) -> tuple[str, list[str]]:
         write_module(mid)
 
     master: str = build_master(
-        slug, title or slug, front_lines, main_lines, back_lines, licence
+        slug, title or slug, front_lines, main_lines, back_lines, licence,
     )
     mpath: str = os.path.join(ROOT, "latex", "%s.tex" % slug)
     with open(mpath, "w") as f:
