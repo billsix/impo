@@ -62,6 +62,16 @@ target that writes it as a `pip freeze` of a clean venv.
 - `make additive-manufacturing` (full image, TeX Live) built the PDF, EPUB and HTML
   through the converter on the venv's lxml: `PASS` in 878 s.
 - `openstax/CLAUDE.md` describes the venv, the pins and `make update-pins`.
+- The `study/` images build on the tooling image, and the change broke them: the study
+  image added sympy with dnf, into the system site-packages the venv's `python3` does
+  not see, and the notebook image ran `python3 -m venv /venv` over the base image's
+  venv. `study/Dockerfile` now installs sympy, the antlr runtime and lark (sympy's LaTeX
+  parsers, which Fedora's `python3-sympy` had pulled in) into `/venv` with pip, pinned
+  by `study/notebooks/constraints.txt`; `study/notebooks/Dockerfile` adds its packages
+  to the existing `/venv`; `study/CLAUDE.md` says so. Then `make -C study test` passed
+  (ruff, ty, the annotation checker, 24 tests, every answer checked), and
+  `make -C study notebook-image` built and executed one problem notebook
+  (`problem-notebooks SECTIONS=1.1`: `PASS`).
 - `make ci-local` from the repository root, images built without the layer cache: PASS
   `checks.yml:type-check`, PASS `checks.yml:markdown-check-format`; `release.yml`
   skipped by name (it builds every book).

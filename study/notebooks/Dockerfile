@@ -22,8 +22,9 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 # pip's check for a newer pip needs the network; the notebook runs are offline.
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements.in constraints.txt /opt/notebooks/
+# /venv comes from the base image (the toolchain's pinned gate tools and sympy);
+# these packages join it.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python3 -m venv /venv && \
     /venv/bin/pip install --force-reinstall -c /opt/notebooks/constraints.txt \
         -r /opt/notebooks/requirements.in && \
     /venv/bin/python -m ipykernel install --sys-prefix --name python3
