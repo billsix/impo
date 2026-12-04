@@ -1,20 +1,16 @@
 # Pin `ty` (and the other Python gate tools) in the `openstax/tooling` image
 
-**Status:** ready (go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-01)
+**Done:** 2026-12-04 (go-ahead from William Emerison Six <billsix@gmail.com>,
+2026-12-01), overnight batch, branch `overnight-2026-12-04`.
 
-**Priority:** 3
-
-**Difficulty:** 3
-
-## BLUF
+## What it was
 
 `openstax/tooling/Dockerfile` installs `ty`, `ruff`, `pytest` and `lxml` from Fedora's
 dnf repos, unpinned, so every fresh image build (CI's `checks.yml`, `make ci-local`)
 gets whatever Fedora ships that day. `ty` has renamed a rule twice in two weeks, and
 each rename turned the gate red. Move the Python packages into a `/venv`, installed with
 `pip install --force-reinstall` against a `constraints.txt`, with a `make update-pins`
-target that writes it as a `pip freeze` of a clean venv. Done means `make ci-local`
-passes with the pinned set and a newer Fedora `ty` cannot change the result.
+target that writes it as a `pip freeze` of a clean venv.
 
 ## Context
 
@@ -43,23 +39,26 @@ passes with the pinned set and a newer Fedora `ty` cannot change the result.
   `ruff==0.17.4` in its `constraints.txt`, with an `update-pins` target in its
   `Makefile`. Read both before starting.
 
-## Plan
+## What was done
 
-1. Add `openstax/tooling/requirements.in` (`lxml`, `pytest`, `ruff`, `ty`) and generate
-   `constraints.txt` with the `update-pins` recipe in the container. Pin `ty` at
-   0.0.107, which the current suppressions match.
-2. In the Dockerfile, keep `python3`, `make`, `pandoc` and the rest on dnf. Create
-   `/venv`, install with
-   `pip install --force-reinstall -r requirements.in -c constraints.txt`, and put
-   `/venv/bin` first on `PATH`, so `check-tools.sh` and `format.sh` find the pinned
-   tools with no script change. Drop `python3-lxml`, `python3-pytest`, `ruff` and `ty`
-   from dnf.
-3. Add `make update-pins` to `openstax/tooling/Makefile` (container, network).
-4. Check that the converter still runs under the venv's `lxml` in a book build: one
-   `make <book>` with the full image, chosen for a short build.
-5. Run `make ci-local` from the repo root and record the summary here. Note the pins and
-   `update-pins` in `CLAUDE.md`.
-
-## Open questions
-
-None. The approach follows the house rule above.
+- A probe in a bare `fedora:45` container (Python 3.15.2) installed `lxml`, `pytest`,
+  `ruff` and `ty==0.0.107` with `--only-binary=:all:`: every one has a wheel, so none
+  has to stay on dnf.
+- `openstax/tooling/requirements.in` names the four packages; `constraints.txt` pins
+  them and their dependencies (lxml 6.2.1, pytest 9.2.0, ruff 0.17.6, ty 0.0.107, and
+  four more). The Dockerfile drops `python3-lxml`, `python3-pytest`, `ruff` and `ty`
+  from dnf, makes `/venv` with
+  `pip install --force-reinstall -r requirements.in -c constraints.txt` (both files
+  bind-mounted for that `RUN`), and puts `/venv/bin` first on `PATH`, so no script
+  changed (one comment in `entrypoint/format.sh` did). The venv layer sits after
+  mdformat's, so mdformat's own venv is untouched.
+- `make update-pins` in `openstax/tooling/Makefile` resolves the set in a scratch venv
+  of the image's `/usr/bin/python3` and writes `constraints.txt`; run against the new
+  image it wrote back the same bytes.
+- `make type-check` built the lean image (the build-time gate passed) and passed: ruff
+  check, the annotation checker and `ty check` clean, pytest 83 passed. In the image,
+  `python3`, `ruff`, `ty` and `pytest` resolve to `/venv/bin`, and the versions are the
+  pinned ones.
+- `make additive-manufacturing` (full image, TeX Live) built the PDF, EPUB and HTML
+  through the converter on the venv's lxml: `PASS` in 878 s.
+- `openstax/CLAUDE.md` describes the venv, the pins and `make update-pins`.

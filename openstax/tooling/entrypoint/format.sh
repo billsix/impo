@@ -1,7 +1,7 @@
 #!/bin/bash
 # Format + lint + type-check the in-repo converter sources (tools/*.py), in the
-# container, via `make format`. Modeled on the geometricalgebra project, but this
-# repo has NO venv (system python3 from dnf), so the tools are invoked directly.
+# container, via `make format`. Modeled on the geometricalgebra project. The
+# image puts its pinned /venv/bin first on PATH, so the tools are invoked directly.
 #
 # Order: ruff auto-fixes (import sort, unused imports, pyupgrade) -> ruff format
 # (the canonical layout) -> ty type check. Rule selection + line length live in
