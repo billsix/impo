@@ -13,8 +13,8 @@ FROM ${BASE}
 # The commit of epix-mirror to build (the same pin as geometricalgebra's image).
 ARG EPIX_COMMIT=5f7a8c29f86c26dcc9fc1670cc99b0b32878a399
 
-COPY entrypoint/install-epix-deps.sh entrypoint/install-epix.sh /usr/local/bin/
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/install-epix-deps.sh,target=/usr/local/bin/install-epix-deps.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     /usr/local/bin/install-epix-deps.sh && \
     dnf clean dbcache
@@ -29,7 +29,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         -r /opt/notebooks/requirements.in && \
     /venv/bin/python -m ipykernel install --sys-prefix --name python3
 
-RUN --mount=type=cache,target=/root/.cache/pip \
+RUN --mount=type=bind,source=entrypoint/install-epix.sh,target=/usr/local/bin/install-epix.sh \
+    --mount=type=cache,target=/root/.cache/pip \
     CONSTRAINTS=/opt/notebooks/constraints.txt EPIX_COMMIT="$EPIX_COMMIT" \
     /usr/local/bin/install-epix.sh
 
