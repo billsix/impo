@@ -122,7 +122,7 @@ def section_url(ref: SectionRef) -> str:
     """The published URL of a section's page.
 
     >>> section_url(("IA", "8.2"))
-    'https://billsix.github.io/impo/intermediate-algebra-2e/060-mod:m81445.html'
+    'https://billsix.github.io/impo/intermediate-algebra-2e/060-mod-m81445.html'
     """
     code: str
     number: str

@@ -73,6 +73,13 @@ for slug in $(cd "$ROOT/collections" && ls *.collection.xml | sed 's/\.collectio
     # inject the whole-book TOC into each page's left sidebar (from sitemap.json,
     # at build time so it works offline/file://; see build_nav.py)
     python3 "$ROOT/tools/pandoc/build_nav.py" "$outdir"
+    # No page name may hold a ":" (Windows cannot unpack such a file from the
+    # HTML zip); xref.lua writes identifiers with "-", and this catches a regression.
+    if find "$outdir" -name '*:*' | grep -q .; then
+        echo "html.sh: file names with ':' in $outdir:" >&2
+        find "$outdir" -name '*:*' | head -5 >&2
+        exit 1
+    fi
     # Cross-book links (tools/cnxml2tex/crossbook.py) are absolute URLs on the
     # published site; on the site itself make them relative (../<book>/<page>),
     # so they resolve between books wherever the site is served.

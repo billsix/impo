@@ -99,12 +99,14 @@ site holds a chosen set and every other book is a Release download only.
 
 ## Gotchas
 
-- **Page file names contain `:`** (`059-mod:m81444.html`, pandoc's chunk template
-  `%n-%i` with the module id). Browsers and GitHub Pages handle it (a URL scheme must
-  start with a letter, so `059-mod:` reads as a relative path), but **Windows cannot
-  unpack such names** from `<book>-html.zip`. Changing the chunk template would rename
-  every page and break every cross-book index (`crossbook/index/*.json`), so it is left
-  as is; its task is `tasks/openstax-html-filenames-without-colons.md`.
+- **Page file names hold no `:`** (`059-mod-m81444.html`). pandoc names each page with
+  the chunk template `%n-%i`, and `%i` is the section's identifier, which the converter
+  writes as `\label{mod:m81444}`; `tools/pandoc/xref.lua` rewrites `:` to `-` in every
+  identifier and in-book link target, because Windows cannot unpack a name with `:` from
+  `<book>-html.zip`. `entrypoint/html.sh` fails the build if a page name has one. The
+  EPUB and the single-page HTML run the same filter, so their anchors change the same
+  way (their file names never came from identifiers); the PDF keeps `mod:`. Record:
+  `tasks/archive/impo/2026/12/04/openstax-html-filenames-without-colons.md`.
 - The page index files of the cross-book links are generated from built sitemaps; a
   converter change that renumbers pages needs `crossbook_index.py` re-run (see the
   cross-book links doc).

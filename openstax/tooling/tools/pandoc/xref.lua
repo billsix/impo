@@ -13,6 +13,10 @@
 --     printed in front ("3.") and recorded as "Exercise 3" for references;
 --   * rewrites \cref links to read "Theorem 3.2" / "Figure 3.1" / "Equation (3.2)",
 --     and leaves a link that has words of its own (\hyperref[x]{the map}) alone.
+--   * last, writes every identifier and in-book link target with "-" for ":"
+--     (`mod:m81444` -> `mod-m81444`), because the chunked writer names each page
+--     after its section's identifier (`--chunk-template "%n-%i.html"`) and a ":"
+--     in a file name stops the HTML zip from unpacking on Windows.
 
 local NAMED = {            -- numbered, sharing the per-chapter item counter
   theorem = "Theorem", corollary = "Corollary", lemma = "Lemma",
@@ -158,8 +162,35 @@ local function Image(img)
   return img
 end
 
+-- third pass: identifiers and in-book link targets without ":". It runs after
+-- the passes above, which key their numbers on the labels as written.
+local function file_safe(id)
+  return (id:gsub(":", "-"))
+end
+
+local function SafeIdentifier(el)
+  if el.identifier and el.identifier:find(":", 1, true) then
+    el.identifier = file_safe(el.identifier)
+    return el
+  end
+end
+
+local function SafeLink(l)
+  local changed = SafeIdentifier(l)
+  if l.target:sub(1, 1) == "#" and l.target:find(":", 1, true) then
+    l.target = file_safe(l.target)
+    changed = l
+  end
+  return changed
+end
+
 function Pandoc(doc)
   doc = doc:walk{ traverse = "topdown", Header = Header, Div = Div, Para = Para }
   doc = doc:walk{ Link = Link, Image = Image }
+  doc = doc:walk{
+    Header = SafeIdentifier, Div = SafeIdentifier, Span = SafeIdentifier,
+    CodeBlock = SafeIdentifier, Code = SafeIdentifier, Image = SafeIdentifier,
+    Table = SafeIdentifier, Figure = SafeIdentifier, Link = SafeLink,
+  }
   return doc
 end

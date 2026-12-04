@@ -3,7 +3,7 @@
 
 A link from one book to another names the target section by its OFFICIAL OpenStax
 number ("IA 8.2" = Intermediate Algebra 2e section 8.2), but a book's page files
-(`059-mod:m81444.html`) are only known after its web edition is built, and a book
+(`059-mod-m81444.html`) are only known after its web edition is built, and a book
 folder's build container mounts only its own checkout. So the page index of each
 book that links or is linked is generated once from that book's built
 `sitemap.json` and committed beside the converter; `crossbook.py` reads it at
@@ -29,7 +29,7 @@ from typing import Any, TypeAlias
 
 # A sitemap node, as pandoc's chunkedhtml writer emits it (dynamic JSON).
 SitemapNode: TypeAlias = dict[str, Any]
-# One index entry: {"module": "m81444", "page": "059-mod:m81444.html", "title": ...}.
+# One index entry: {"module": "m81444", "page": "059-mod-m81444.html", "title": ...}.
 IndexEntry: TypeAlias = dict[str, str]
 
 INDEX_DIR: str = os.path.join(
@@ -37,7 +37,7 @@ INDEX_DIR: str = os.path.join(
     "crossbook",
     "index",
 )
-MODULE_IN_PAGE: re.Pattern[str] = re.compile(r"mod:(m\d+)")
+MODULE_IN_PAGE: re.Pattern[str] = re.compile(r"mod-(m\d+)")
 
 
 def chapter_entries(
@@ -49,13 +49,13 @@ def chapter_entries(
     A section without a number is indexed only as the chapter's opener, in first
     place.
 
-    >>> nodes = [{"section": {"title": "Introduction", "path": "058-mod:m1.html#x",
+    >>> nodes = [{"section": {"title": "Introduction", "path": "058-mod-m1.html#x",
     ...                       "number": None}},
-    ...          {"section": {"title": "Roots", "path": "059-mod:m2.html#y",
+    ...          {"section": {"title": "Roots", "path": "059-mod-m2.html#y",
     ...                       "number": "8.1"}}]
     >>> sorted(chapter_entries("8", nodes).items())  # doctest: +NORMALIZE_WHITESPACE
-    [('8.0', {'module': 'm1', 'page': '058-mod:m1.html', 'title': 'Introduction'}),
-     ('8.1', {'module': 'm2', 'page': '059-mod:m2.html', 'title': 'Roots'})]
+    [('8.0', {'module': 'm1', 'page': '058-mod-m1.html', 'title': 'Introduction'}),
+     ('8.1', {'module': 'm2', 'page': '059-mod-m2.html', 'title': 'Roots'})]
     """
     entries: dict[str, IndexEntry] = {}
     position: int
