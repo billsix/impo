@@ -2,7 +2,8 @@
 
 A book's CLAUDE.md states the pin in its "The pin" section. When that hash differs from PIN_SHA in
 the book's fetch.sh, rewrite the sentence so the current pin leads and the original port base is
-kept as history. Idempotent: a second run changes nothing.
+kept as history. The sentence may be wrapped anywhere (the patterns match any whitespace
+between words). Idempotent: a second run changes nothing.
 
     python3 tools/sync-pin-docs.py
 """
@@ -12,10 +13,10 @@ import re
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 ORIGINAL: re.Pattern[str] = re.compile(
-    r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\* — the merge-base where the\n"
+    r"`fetch\.sh`\s+pins\s+\*\*`([0-9a-f]{40})`\*\*\s+—\s+the\s+merge-base\s+where\s+the\s+"
 )
 CURRENT: re.Pattern[str] = re.compile(
-    r"`fetch\.sh` pins \*\*`([0-9a-f]{40})`\*\*, the head of OpenStax's default branch"
+    r"`fetch\.sh`\s+pins\s+\*\*`([0-9a-f]{40})`\*\*,\s+the\s+head\s+of\s+OpenStax's\s+default\s+branch"
 )
 PIN: re.Pattern[str] = re.compile(r"^PIN_SHA=([0-9a-f]{40})", re.MULTILINE)
 
