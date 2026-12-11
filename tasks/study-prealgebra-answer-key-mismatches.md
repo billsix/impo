@@ -23,11 +23,19 @@ the errata to OpenStax. Done = 0 unexplained mismatches for Prealgebra 2e.
 - Read first: `study/CLAUDE.md`, the archived task above ("What was built", the four
   status classes), and `tasks/openstax-problem-notebooks-remaining-books.md` step 3 (the
   same review for the other books).
+
 - The pipeline: `study/tools/notebooks.py` (writes the notebooks), the solver/checker it
   calls, and `make -C study problem-notebooks BOOK=prealgebra-2e` (the gate). Find the
   MISMATCH list in its output.
+
 - OpenStax takes errata through each book's page on openstax.org ("Report an error"); a
   report is the maintainer's call (it is outward-facing).
+
+- **Where the 15 are** (section: exercise numbers, from the per-section `*.status.json`
+  of the 2026-12-11 run at pin `43e5463b`, the December sync): 1.5: 50, 58, 72, 78, 84,
+  90, 116; 3.3: 86; 7.2: 93; 7.5: 155; 8.3: 103; 10.1: 44; 10.2: 45, 47; 10.6: 222. The
+  November run's 15 were not listed, so this is the first list to compare a later run
+  against.
 
 ## Plan
 
