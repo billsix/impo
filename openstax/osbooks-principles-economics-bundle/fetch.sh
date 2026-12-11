@@ -11,7 +11,8 @@ cd "$(dirname "$0")"
 # --- the pin -----------------------------------------------------------------
 # The head of OpenStax's default branch when this book was added to impo
 # (2026-11-28). The pin moves at every sync; this file is the source of truth.
-PIN_SHA=cf93bf19bbbca7d1324c2d31af0e81740ae3e5f5
+# Synced with the upstream default-branch head on 2026-12-11.
+PIN_SHA=3a278d79f1e64a6b61e064a6902870bd6136b97e
 
 # Canonical upstream; the pin is a commit on OpenStax's main history and is
 # fetchable there by SHA. If the upstream does not answer or no longer has the

@@ -19,7 +19,7 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`ab8839c5c5340cb4dffbc310699da450549deb20`**, the head of OpenStax's
+`fetch.sh` pins **`1fb76e647756ae883bb4f3867b1c0b61a78461bd`**, the head of OpenStax's
 default branch when the book was added (2026-11-27). The pin moves at every sync;
 `fetch.sh` is the source of truth. Canonical upstream:
 `https://github.com/openstax/osbooks-introduction-sociology`. Fallback, tried

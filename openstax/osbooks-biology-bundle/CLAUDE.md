@@ -19,7 +19,7 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`bc1be223bd23a00cc68efb6195dc183f4e1e228a`**, the head of OpenStax's
+`fetch.sh` pins **`2fd5e31e10427582a3d58614fd611c0401d7125e`**, the head of OpenStax's
 default branch at the last sync (the pin moves at every sync; `fetch.sh` is the source
 of truth). The port was first made against `1e74a23833550e6bbe3aa3450c50c9ecb74f3a66` —
 the merge-base where the maintainer's `latex` port branch diverged from OpenStax's
