@@ -15,7 +15,7 @@ address, so the agent does not run it).
 **Difficulty:** 2
 
 **Created:** 2026-12-11 (agent, found during the December pin sync,
-`tasks/openstax-sync-upstream-pins-2026-12.md`)
+`tasks/archive/impo/2026/12/11/openstax-sync-upstream-pins-2026-12.md`)
 
 ## BLUF
 
