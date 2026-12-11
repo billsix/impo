@@ -31,14 +31,14 @@ available in the online edition." Done means the bundle folder carries a committ
 - The converter's December run reported `190 exercise-uncached` for the bundle; all 190
   links are in modules of `collections/healthcare-foundations.collection.xml`. The other
   three books have none.
-- `tasks/reference/openstax/book-inventory.md` said the bundle was "genuine
-  0-os-embed … no caches". That was true of the original three books; it was corrected
-  on 2026-12-11 to name this book.
+- `tasks/reference/openstax/book-inventory.md` said the bundle was "genuine 0-os-embed …
+  no caches". That was true of the original three books; it was corrected on 2026-12-11
+  to name this book.
 - The steps are "Adding a book", step 2, in `openstax/CLAUDE.md`: run
   `make fetch-exercises`, copy `checkout/exercises/*.json` and `media/` (not
   `media-derived/`) to the book folder's `exercises/`, add
-  `cp ../tooling/templates/exercises-COPYRIGHT exercises/COPYRIGHT`, rebuild, commit
-  the cache with its notice.
+  `cp ../tooling/templates/exercises-COPYRIGHT exercises/COPYRIGHT`, rebuild, commit the
+  cache with its notice.
 
 ## Plan
 

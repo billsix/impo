@@ -1,64 +1,92 @@
 # Sync every OpenStax pin with upstream (December 2026)
 
-**Status:** authorized — run autonomously on branch `sync-upstream-2026-12`
-
-**Priority:** 4
-
-**Difficulty:** 4
+**Status:** done 2026-12-11, on branch `sync-upstream-2026-12` (unsigned commits)
 
 **Created:** 2026-12-11 (William Emerison Six <billsix@gmail.com>: sync impo from
 upstream "unsigned in a branch, while I am away for work, using your discretion and
 logging any important decisions you made").
 
-## BLUF
+## What was done
 
-Move each book folder's `PIN_SHA` to its upstream default-branch head and prove every
-book still converts and builds in PDF, EPUB and HTML. impo carries no patch series, so
-nothing is replayed; the sync is the pin move plus the clean build (`CLAUDE.md`,
-"Contracts": "Sync with upstream"). Done means every book that moved is green in all
-three formats, its `CLAUDE.md` names the new pin, `study/` still passes, everything the
-sync could not resolve has its own task, and the work is committed unsigned on the
-branch with each judgment call logged below.
+Eight of the 45 books had moved upstream. Their pins were moved to the upstream
+default-branch heads with `tools/bump-pins.sh`. All eight then converted and built in
+PDF, EPUB and HTML with `tools/build-after-sync.sh`, and their `CLAUDE.md` files name
+the new pins (`tools/sync-pin-docs.py`, after a fix).
 
-## Context
+- **Books:** biology-bundle, calculus-bundle, introduction-sociology, prealgebra-bundle,
+  principles-economics-bundle, principles-marketing, psychology,
+  university-physics-bundle.
+- **Unchanged:** the other 36 books were already current. algebra-1's upstream is still
+  gone (`tasks/openstax-algebra-1-upstream-gone-backup-plan.md`).
+- **Verification:**
+  - `study/` still passes, and the Prealgebra 2e answer-key mismatches are 15, as
+    before.
+  - The toolchain image was exported to
+    `openstax/osbooks-psychology/impo-openstax-toolchain-12-11-2026_12-59-34.tar` (6.7
+    GB, gitignored), kept for offline builds as `CLAUDE.md` asks.
+- **Commits:**
+  - `a63dd986`: the `sync-pin-docs.py` fix.
+  - `bcb54253`: the pins and the book docs.
+  - `f659ba66`: the Healthcare Foundations exercise task and the inventory correction.
+  - `6761aa4d`: the mismatch list.
 
-- **Method and tools:** the last sync's record,
-  `tasks/archive/impo/2026/11/26/openstax-sync-upstream-pins-2026-11.md` ("How"):
-  `tools/bump-pins.sh <book> …` (reads the head with `git ls-remote`, sets `PIN_SHA`
-  with a dated line, moves the checkout in place),
-  `tools/build-after-sync.sh <log dir> <book> …` (image once, then `./apply.sh`,
-  `make convert`, `make dist` per book, three at a time), `tools/sync-pin-docs.py` (each
-  book's `CLAUDE.md` names its pin).
-- **Mirrors:** `tools/mirror-upstreams.sh check` reports which mirrors hold their pin.
-  Pushing them is the maintainer's (his GitHub credentials), so a moved pin's mirror
-  check is owed to him, not done here.
-- **Known gaps going in:** `osbooks-algebra-1`'s upstream is gone
-  (`tasks/openstax-algebra-1-upstream-gone-backup-plan.md`); it stays out of the sync.
-  The Pi mirrors' refresh is `tasks/openstax-refresh-pi-mirrors-after-2026-11-sync.md`.
-- **Unsigned commits:** every commit on the branch uses `git commit --no-gpg-sign`; the
-  repo's signing config is never changed.
-- **What upstream changed last time** (a book renamed, a book added to a bundle) is the
-  kind of change to look for: a new or renamed collection, removed modules, new markup
-  the converter reports as unknown.
+## Owed to the maintainer
 
-## Plan
-
-1. Recon (read-only): `git ls-remote` each upstream against its `PIN_SHA`; list which
-   books moved, and what changed (collections added, renamed or removed; media and
-   module counts), from blobless bare clones in the scratchpad.
-2. Task-add commit on `sync-upstream-2026-12`, then `tools/bump-pins.sh` on the moved
-   books and `tools/build-after-sync.sh` on them, logging to `tasks/adhoc/` per the last
-   run. Commit the pin moves once their books are green.
-3. `tools/sync-pin-docs.py`; `make -C study test` and the prealgebra problem notebooks
-   (compare the answer-key mismatch count with the 15 recorded on 2026-11-26).
-4. File a task for anything unresolved (an upstream gone, a book that no longer
-   converts, a new book in a bundle that needs a decision).
-5. `make image-export` in one book folder, and keep the tar (`CLAUDE.md`, "Every pin
-   must stay fetchable": the image is the build's last outside dependency).
-6. Done-record, archive, the format gate (`make check-format-markdown`) and
-   `make ci-local` before asking to merge.
+- **Push the mirrors.** `tools/mirror-upstreams.sh check` on 2026-12-11 found 44 of 45
+  mirrors missing or without their pin, including all eight moved pins; only algebra-1's
+  mirror exists. That push was already owed
+  (`CREATE=1 bash tools/mirror-upstreams.sh push`; tracked in
+  `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`). This sync is
+  not "finished" by `CLAUDE.md`'s rule until it is done.
+- **Fetch the Healthcare Foundations exercises:**
+  `tasks/openstax-healthcare-foundations-exercise-cache.md`.
 
 ## Decisions log
 
-The maintainer is away; each judgment call made during the run is recorded here with its
-reason, in the order made.
+Each judgment call made during the run, with its reason, in the order made.
+
+1. **Scope: the eight books whose upstream moved** (recon 2026-12-11, `git ls-remote`
+   against each `fetch.sh` `PIN_SHA`): biology-bundle, calculus-bundle,
+   introduction-sociology, prealgebra-bundle, principles-economics-bundle,
+   principles-marketing, psychology, university-physics-bundle. Thirty-six were already
+   at their upstream head and were not rebuilt (nothing in them changed); algebra-1's
+   upstream is still gone and stays out. Every upstream change is a module or media
+   edit: no collection added, renamed or removed, and no module added or removed
+   (prealgebra-bundle 40 modules, calculus-bundle and university-physics-bundle 24 each,
+   psychology 6, biology-bundle 4, the rest 1 or 2). So no bundle needs a decision about
+   a new book.
+2. **The build passed for all eight**: `tools/bump-pins.sh` moved the pins and the
+   checkouts, and `tools/build-after-sync.sh` ran apply, `make convert` and `make dist`
+   for each, every step PASS (12:38 to 12:54, the image already built). The lualatex
+   runs used `-halt-on-error` and none halted. The logs were kept in the session's
+   scratch directory, not committed.
+3. **The converter's fallback notices were compared with each book's record, not with
+   last month's list** (most of these books were not in the November sync). psychology
+   `inline:label` 178 and biology-bundle `inline:label` 741 plus one `inline:preformat`
+   are the usual kind; principles-marketing's `inline:cite` 893, `inline:note` 893 and
+   `inline:para` 4 are the counts recorded when the book was added
+   (`tasks/archive/impo/2026/11/28/openstax-add-book-principles-marketing.md`).
+4. **prealgebra-bundle's 190 `exercise-uncached` got a task**,
+   `tasks/openstax-healthcare-foundations-exercise-cache.md` (blocked on the
+   maintainer's `make fetch-exercises`). All 190 links are in `healthcare-foundations`,
+   the book upstream added to the bundle at the 2026-11 pin; this sync's upstream edits
+   touched no exercise link. `tasks/reference/openstax/book-inventory.md` said the
+   bundle had no embedded exercises, which predates that book; the line now names it.
+5. **`tools/sync-pin-docs.py` had stopped matching any book.** A Markdown rewrap had put
+   a line break inside "OpenStax's default branch", and the patterns matched single
+   spaces only, so every book printed "NO PIN SENTENCE FOUND" and none was updated. The
+   patterns now accept any whitespace between words; the run updated the eight moved
+   books, and a second run reports all 45 current.
+6. **`study/` still passes.** `make -C study test` exit 0 (the four question banks, 0
+   problems). `make -C study problem-notebooks BOOK=prealgebra-2e`: 61 notebooks, all
+   executed, 1,187 answers checked, **15 mismatches, the same count as November**.
+   Upstream edited 40 prealgebra-bundle modules, so the count alone could hide one
+   mismatch fixed and another made; the November 15 were never listed, so they could not
+   be compared one by one. The list is now recorded in
+   `tasks/study-prealgebra-answer-key-mismatches.md` (Context) for the next sync.
+7. **The mirror check was run, not the push.** See "Owed to the maintainer" above.
+8. **One format check ran while another repo's image was building.**
+   `make check-format-markdown` builds the lean tooling image first (`dnf`), and it ran
+   while imps's OcarinaOfTime AppImage image was building. That build uses Ubuntu's apt,
+   not the shared dnf cache, so the one-build-at-a-time rule's hazard did not apply; it
+   is logged because the rule was not followed.
