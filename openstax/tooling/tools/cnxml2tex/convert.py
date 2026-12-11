@@ -2161,15 +2161,17 @@ class _ExHTML(HTMLParser):
             lines.append("\\arrayrulecolor{OScolor}")
         lines.append("\\begin{tabular}{|%s}" % ("l|" * ncols))
         lines.append("\\hline")
-        cells: list[str]
+        row_cells: list[str]
         is_header: bool
-        for cells, is_header in rows:
-            cells = (list(cells) + [""] * ncols)[:ncols]
+        for row_cells, is_header in rows:
+            padded: list[str] = (list(row_cells) + [""] * ncols)[:ncols]
             if is_header and not nested:
-                cells = ["{\\color{white}\\bfseries %s}" % c for c in cells]
-                lines.append("\\rowcolor{OScolor}" + " & ".join(cells) + r" \\")
+                headers: list[str] = [
+                    "{\\color{white}\\bfseries %s}" % c for c in padded
+                ]
+                lines.append("\\rowcolor{OScolor}" + " & ".join(headers) + r" \\")
             else:
-                lines.append(" & ".join(cells) + r" \\")
+                lines.append(" & ".join(padded) + r" \\")
             lines.append("\\hline")
         lines.append("\\end{tabular}")
         tab: str = "\n".join(lines)
