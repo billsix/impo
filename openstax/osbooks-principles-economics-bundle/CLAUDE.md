@@ -19,7 +19,7 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`cf93bf19bbbca7d1324c2d31af0e81740ae3e5f5`**, the head of OpenStax's
+`fetch.sh` pins **`3a278d79f1e64a6b61e064a6902870bd6136b97e`**, the head of OpenStax's
 default branch when the book was added (2026-11-28). The pin moves at every sync;
 `fetch.sh` is the source of truth. Canonical upstream:
 `https://github.com/openstax/osbooks-principles-economics-bundle`. Fallback, tried

@@ -12,8 +12,8 @@ cd "$(dirname "$0")"
 # The merge-base where the maintainer's `latex` port branch diverged from
 # OpenStax's `main`, i.e. the pristine content the port was made against.
 # Resolved from the short pin in tasks/archive/impo/2026/09/03/openstax-populate-books.md (2026-09-02).
-# Synced with the upstream default-branch head on 2026-11-26.
-PIN_SHA=018da4da252bb9c56759e34396efea91852bcf5a
+# Synced with the upstream default-branch head on 2026-12-11.
+PIN_SHA=219f5591a38ffbe2fefd7316a4d65f923aa48572
 
 # Canonical upstream; the pin is a commit on OpenStax's main history and is
 # fetchable there by SHA. If the upstream does not answer or no longer has the

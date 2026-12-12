@@ -19,7 +19,7 @@ No OpenStax content and no toolchain are committed — both are pulled in on dem
 
 ## The pin
 
-`fetch.sh` pins **`a6d7372579d13e0a733954953c4613867f018a48`**, the head of OpenStax's
+`fetch.sh` pins **`d1a10f7b8fbadf4c91de66ed48c93c36210dffe0`**, the head of OpenStax's
 default branch when the book was added (2026-11-28). The pin moves at every sync;
 `fetch.sh` is the source of truth. Canonical upstream:
 `https://github.com/openstax/osbooks-principles-marketing`. Fallback, tried
