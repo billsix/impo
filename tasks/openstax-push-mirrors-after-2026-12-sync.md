@@ -6,8 +6,8 @@
 from the impo root on a machine with his GitHub credentials (the push needs his account,
 so the agent does not run it).
 
-**Recheck:** `bash tools/mirror-upstreams.sh check` prints no `MIRROR MISSING OR LACKS
-THE PIN` line.
+**Recheck:** `bash tools/mirror-upstreams.sh check` prints no
+`MIRROR MISSING OR LACKS THE PIN` line.
 
 **Priority:** 2 (required: impo's rules say a sync is not finished until each moved pin
 is fetchable from its mirror)
@@ -38,9 +38,9 @@ finished until they are. Done means the check reports every mirror present at it
   prealgebra-bundle, principles-economics-bundle, principles-marketing, psychology,
   university-physics-bundle.
 - **The older, wider task:** the same push for all 44 folders has been owed since
-  2026-11-26, in
-  `tasks/openstax-books-buildable-forever-source-backup-and-licences.md` ("Still open").
-  One push clears both; this task exists so the December sync's own debt is tracked.
+  2026-11-26, in `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`
+  ("Still open"). One push clears both; this task exists so the December sync's own debt
+  is tracked.
 - **The tool:** `tools/mirror-upstreams.sh` (its header documents `MIRROR_DIR`,
   `BUNDLE_DIR` and `CREATE=1`; `CREATE=1` needs `gh` logged in).
 
@@ -49,6 +49,7 @@ finished until they are. Done means the check reports every mirror present at it
 1. (Maintainer) From the impo root: `CREATE=1 bash tools/mirror-upstreams.sh push`.
    Optionally set `BUNDLE_DIR=<dir>` for an offline bundle of each repository as well.
 2. (Agent) `bash tools/mirror-upstreams.sh check`; expect no missing line. Then update
-   "Still open" in `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`,
-   refresh the survey table (`tools/survey-upstream-books.py`, output in
+   "Still open" in
+   `tasks/openstax-books-buildable-forever-source-backup-and-licences.md`, refresh the
+   survey table (`tools/survey-upstream-books.py`, output in
    `tasks/reference/openstax/upstream-book-repositories.md`), and archive this task.
