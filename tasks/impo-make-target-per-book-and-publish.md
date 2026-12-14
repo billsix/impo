@@ -185,10 +185,10 @@ it can damage the user site `billsix.github.io`, and whether the publish, includ
   result as a project site at `https://billsix.github.io/impo/`.
   `github.com/billsix/billsix.github.io` is never written to. Its top level has no
   `impo/` directory, which the project site would hide, and no `CNAME` file, which would
-  move the project site to a custom domain. The `origin` remote on the maintainer's
-  Pi is not pushed to.
-- **The cost is size.** impo on GitHub grows by the published site (about 820 MB for
-  the seven books in `tools/pages-books.txt`, one parentless commit that each publish
+  move the project site to a custom domain. The `origin` remote on the maintainer's Pi
+  is not pushed to.
+- **The cost is size.** impo on GitHub grows by the published site (about 820 MB for the
+  seven books in `tools/pages-books.txt`, one parentless commit that each publish
   replaces), and a plain clone of impo downloads it. This was accepted when the
   `gh-pages` layout was chosen on 2026-11-21.
 - `https://billsix.github.io/` itself returns 404, while
@@ -223,55 +223,55 @@ it can damage the user site `billsix.github.io`, and whether the publish, includ
 This follows how github.com/billsix/geometricalgebra uploads to PyPI. In that repo,
 `twine` is installed in the image and pinned, and the image holds no credential.
 `make upload` runs on the host and mounts `~/.pypirc` read-only (`PYPIRC_MOUNT`, only
-when the file exists). It also passes `-e TWINE_PASSWORD` through, and runs with `-it` so
-twine can ask for a token when neither is given. The credential goes to the upload
-target and to nothing else. The same arrangement for impo:
+when the file exists). It also passes `-e TWINE_PASSWORD` through, and runs with `-it`
+so twine can ask for a token when neither is given. The credential goes to the upload
+target and to nothing else. impo differs:
+
+**Decision (William Emerison Six <billsix@gmail.com>, 2026-12-14): no container and no
+agent ever holds a push credential; the maintainer pushes, from the host.** This goes
+further than geometricalgebra, whose upload container does receive the credential. The
+container therefore builds the `gh-pages` commit and stops, and the push stays a host
+command:
 
 1. **Image:** add `ghp-import` to `openstax/tooling/requirements.in` and re-pin
-   (`make update-pins`). The image also needs `git` and `openssh-clients`; today its
-   base `dnf install` holds only make, which, findutils, python3 and pandoc. Add them
-   in a **new small layer after the TeX Live layer**: adding them to the base layer
-   would rebuild every layer after it, the TeX Live one included (about 65 minutes).
+   (`make update-pins`). ghp-import calls `git`, which the image lacks (its base
+   `dnf install` holds only make, which, findutils, python3 and pandoc); add `git` in a
+   **new small layer after the TeX Live layer**, because adding it to the base layer
+   would rebuild every layer after it, the TeX Live one included (about 65 minutes). No
+   `openssh-clients`: the container never connects to GitHub.
 2. **Target:** `make publish-pages` runs `tools/publish-pages.sh` inside the toolchain
-   image with the repo mounted read-write. ghp-import writes the `gh-pages` branch
-   into impo's `.git` before it pushes.
+   image with the repo mounted read-write, and the script runs ghp-import **without
+   `--push`**: it stages `output/pages/` and writes the one-commit `gh-pages` branch
+   into impo's local `.git`. No key, no network.
 3. **Identity:** mount `~/.gitconfig` read-only for the commit's author, the way
    github.com/billsix/runClaudeInContainer does (`GITCONFIG_MOUNT`).
-4. **Credential.** The push goes to `git@github.com:billsix/impo.git`, so it needs SSH
-   (or a token over HTTPS). There are three choices:
-   - (a) Forward the host's ssh-agent socket (`$SSH_AUTH_SOCK`). The key never enters
-     the container and there is no passphrase prompt. But while the container runs it
-     can do anything the maintainer's key can do, on every repository.
-   - (b) A deploy key just for impo (recommended). Make a new key and add it in impo →
-     Settings → Deploy keys with write access. Store it at e.g. `~/.ssh/impo-pages`, and
-     mount that file plus a `known_hosts` entry for github.com read-only, only when
-     present. This is the closest match to `~/.pypirc`, and a leak reaches only impo.
-     Mount the single files, never the whole `~/.ssh` with `:z`, which would relabel
-     the host's `~/.ssh` for SELinux.
-   - (c) A fine-grained GitHub token for impo only with Contents: write, passed as
-     `-e GH_TOKEN` (the `TWINE_PASSWORD` counterpart) and pushed over HTTPS. It needs
-     no ssh client or `known_hosts`, but the token expires and needs renewing.
-5. **Who pushes:** the agent's sandbox has no SSH key, agent or GitHub host key (a
-   `git ls-remote github` from it fails with "Host key verification failed"). Without
-   further change, the agent does the image and Makefile change, the three-bundle build
-   and `DRY_RUN=1 make publish-pages`. The maintainer runs `make publish-pages` on the
-   host, which mounts the key into the container. For the agent to push as well,
-   github.com/billsix/runClaudeInContainer would also have to mount the key into the
-   sandbox.
+4. **Push, [HOST], the maintainer:** inspect with `git log -1 --stat gh-pages`, then
+   `git push --force github gh-pages` with the maintainer's own key. `--force` is
+   required because each publish is a new parentless commit (`--no-history`). The script
+   ends by printing this command; it does not run it.
+
+Credential designs considered and rejected (2026-12-14):
+
+- Forwarding the host ssh-agent socket (`$SSH_AUTH_SOCK`) into the publish container:
+  any process in the container could sign with the maintainer's key, and push to every
+  repository it reaches, for as long as the socket is mounted.
+- A deploy key for impo only, or a fine-grained token for impo only, mounted into the
+  publish container: the reach is limited to impo, but the container runs
+  `tools/publish-pages.sh`, which an agent can edit, so code an agent wrote would run
+  with push rights.
+- Mounting a key into the agent's sandbox (github.com/billsix/runClaudeInContainer) so
+  the agent pushes: ruled out by the decision. The sandbox has no SSH key, agent or
+  GitHub host key today (a `git ls-remote github` from it fails with "Host key
+  verification failed").
 
 Nothing in the proposal is implemented yet.
 
 ### Open questions (2026-12-14)
 
-1. Which credential for the push: (a) the host ssh-agent, (b) a deploy key just for
-   impo, or (c) a fine-grained token? Recommendation: (b).
-2. Who runs the real push: the maintainer on the host through `make publish-pages`, or
-   the agent from its sandbox (which needs the key mounted into runClaudeInContainer
-   too)? Recommendation: the maintainer on the host, for the first publish.
-3. Should the agent make the image and Makefile change (ghp-import pinned, `git` and
-   `openssh-clients` in a layer after TeX Live, the in-container target) and start the
-   three-bundle build? Recommendation: yes.
-4. Push a `v*` tag the same night, or leave the download links at 404 for now?
+1. Should the agent make the image and Makefile change (ghp-import pinned, `git` in a
+   layer after TeX Live, the in-container no-push target) and start the three-bundle
+   build? Recommendation: yes.
+2. Push a `v*` tag the same night, or leave the download links at 404 for now?
    Recommendation: publish the site first; the tag is independent.
 
 ## Deferred (not in this task's scope)
