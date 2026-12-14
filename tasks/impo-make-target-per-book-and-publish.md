@@ -2,8 +2,10 @@
 
 **Status:** implemented and locally verified 2026-11-07 (branch
 `per-book-make-and-release`); waiting on the maintainer's first tag push to exercise
-`release.yml` on GitHub. `make publish-pages` is deferred (William Emerison Six
-<billsix@gmail.com>, 2026-11-07).
+`release.yml` on GitHub. `make publish-pages` was written 2026-11-21 (see Decisions 2)
+but has never been run; the maintainer plans the first publish for 2026-12-14, and the
+proposal to run it in the toolchain container is in "First Pages publish" below, waiting
+on the open questions there.
 
 **Priority:** 4
 
@@ -167,6 +169,110 @@ maintainer ever wants that.
   nothing and the job fails rather than publishing an empty Release. The per-book
   handoff artifacts use `retention-days: 1` (the Release holds the files; GitHub's
   default would keep the handoff copies 90 days). Branch `release-partial-books`.
+
+## First Pages publish (planned 2026-12-14)
+
+The maintainer asked (2026-12-14) what the first `make publish-pages` involves, whether
+it can damage the user site `billsix.github.io`, and whether the publish, including
+`ghp-import`, can run in a container instead of on the host.
+
+### Findings (checked 2026-12-14)
+
+- **The user site is not touched.** `tools/publish-pages.sh` runs
+  `ghp-import --no-history --no-jekyll --force --push --remote github --branch gh-pages`.
+  It force-pushes only impo's own `gh-pages` branch, which does not exist on GitHub yet
+  (the GitHub API lists only `master`), so nothing gets overwritten. GitHub serves the
+  result as a project site at `https://billsix.github.io/impo/`.
+  `github.com/billsix/billsix.github.io` is never written to. Its top level has no
+  `impo/` directory, which the project site would hide, and no `CNAME` file, which would
+  move the project site to a custom domain. The `origin` remote on the maintainer's
+  Pi is not pushed to.
+- **The cost is size.** impo on GitHub grows by the published site (about 820 MB for
+  the seven books in `tools/pages-books.txt`, one parentless commit that each publish
+  replaces), and a plain clone of impo downloads it. This was accepted when the
+  `gh-pages` layout was chosen on 2026-11-21.
+- `https://billsix.github.io/` itself returns 404, while
+  `https://billsix.github.io/modelviewprojection/` returns 200. It was like that before
+  this work, and publishing impo does not change it.
+- **State on 2026-12-14:** impo is public; Pages is not enabled (`has_pages: false`);
+  there are no tags and no releases, so every book's download links return 404 until a
+  `v*` tag is pushed. None of the seven published books are built in this tree
+  (`output/` does not exist). Their folders are `prealgebra-bundle` (Prealgebra 2e,
+  Elementary and Intermediate Algebra 2e), `college-algebra-bundle` and
+  `calculus-bundle` (Volumes 1 to 3). The latest `checks` run on master failed; that
+  does not block Pages, and this task does not cover it.
+
+### Steps, as the scripts stand (host publish)
+
+1. [HOST] `pip install ghp-import` (required).
+2. `make prealgebra-bundle college-algebra-bundle calculus-bundle` (required; the slow
+   step). Each folder builds PDF, EPUB and HTML of every volume it holds, including the
+   ones not published. If the shared TeX Live image is not present, the first build
+   makes it (about 65 minutes in 2026-11).
+3. `DRY_RUN=1 make publish-pages` (recommended): stages `output/pages/`, refuses over
+   1000 MB, no push. Open `output/pages/index.html`.
+4. [HOST] `make publish-pages` (required).
+5. GitHub, impo → Settings → Pages → "Deploy from a branch" → `gh-pages` / root
+   (required, once).
+6. Push a `v*` tag (optional for the site): the download links resolve once a release
+   exists. A tag starts `release.yml`, which builds all 45 folders on Actions and has
+   not yet run on GitHub.
+
+### Proposal: run the publish in the toolchain container
+
+This follows how github.com/billsix/geometricalgebra uploads to PyPI. In that repo,
+`twine` is installed in the image and pinned, and the image holds no credential.
+`make upload` runs on the host and mounts `~/.pypirc` read-only (`PYPIRC_MOUNT`, only
+when the file exists). It also passes `-e TWINE_PASSWORD` through, and runs with `-it` so
+twine can ask for a token when neither is given. The credential goes to the upload
+target and to nothing else. The same arrangement for impo:
+
+1. **Image:** add `ghp-import` to `openstax/tooling/requirements.in` and re-pin
+   (`make update-pins`). The image also needs `git` and `openssh-clients`; today its
+   base `dnf install` holds only make, which, findutils, python3 and pandoc. Add them
+   in a **new small layer after the TeX Live layer**: adding them to the base layer
+   would rebuild every layer after it, the TeX Live one included (about 65 minutes).
+2. **Target:** `make publish-pages` runs `tools/publish-pages.sh` inside the toolchain
+   image with the repo mounted read-write. ghp-import writes the `gh-pages` branch
+   into impo's `.git` before it pushes.
+3. **Identity:** mount `~/.gitconfig` read-only for the commit's author, the way
+   github.com/billsix/runClaudeInContainer does (`GITCONFIG_MOUNT`).
+4. **Credential.** The push goes to `git@github.com:billsix/impo.git`, so it needs SSH
+   (or a token over HTTPS). There are three choices:
+   - (a) Forward the host's ssh-agent socket (`$SSH_AUTH_SOCK`). The key never enters
+     the container and there is no passphrase prompt. But while the container runs it
+     can do anything the maintainer's key can do, on every repository.
+   - (b) A deploy key just for impo (recommended). Make a new key and add it in impo →
+     Settings → Deploy keys with write access. Store it at e.g. `~/.ssh/impo-pages`, and
+     mount that file plus a `known_hosts` entry for github.com read-only, only when
+     present. This is the closest match to `~/.pypirc`, and a leak reaches only impo.
+     Mount the single files, never the whole `~/.ssh` with `:z`, which would relabel
+     the host's `~/.ssh` for SELinux.
+   - (c) A fine-grained GitHub token for impo only with Contents: write, passed as
+     `-e GH_TOKEN` (the `TWINE_PASSWORD` counterpart) and pushed over HTTPS. It needs
+     no ssh client or `known_hosts`, but the token expires and needs renewing.
+5. **Who pushes:** the agent's sandbox has no SSH key, agent or GitHub host key (a
+   `git ls-remote github` from it fails with "Host key verification failed"). Without
+   further change, the agent does the image and Makefile change, the three-bundle build
+   and `DRY_RUN=1 make publish-pages`. The maintainer runs `make publish-pages` on the
+   host, which mounts the key into the container. For the agent to push as well,
+   github.com/billsix/runClaudeInContainer would also have to mount the key into the
+   sandbox.
+
+Nothing in the proposal is implemented yet.
+
+### Open questions (2026-12-14)
+
+1. Which credential for the push: (a) the host ssh-agent, (b) a deploy key just for
+   impo, or (c) a fine-grained token? Recommendation: (b).
+2. Who runs the real push: the maintainer on the host through `make publish-pages`, or
+   the agent from its sandbox (which needs the key mounted into runClaudeInContainer
+   too)? Recommendation: the maintainer on the host, for the first publish.
+3. Should the agent make the image and Makefile change (ghp-import pinned, `git` and
+   `openssh-clients` in a layer after TeX Live, the in-container target) and start the
+   three-bundle build? Recommendation: yes.
+4. Push a `v*` tag the same night, or leave the download links at 404 for now?
+   Recommendation: publish the site first; the tag is independent.
 
 ## Deferred (not in this task's scope)
 
