@@ -1,22 +1,18 @@
 # Container template conformance: a .dockerignore
 
-**Status:** in progress (fleet check, William Emerison Six <billsix@gmail.com>,
-2026-12-21: "go ahead with the fleet conformance check")
-
-**Priority:** 6
-
-**Difficulty:** 1
+**Completed:** 2026-12-21, on branch `template-conformance-2026-12-21` (fleet check,
+William Emerison Six <billsix@gmail.com>: "go ahead with the fleet conformance check").
 
 **Source:** github.com/billsix/runClaudeInContainer
 `tasks/review/2026/12/21/fleet-template-conformance.md`, finding 5.
 
-## BLUF
+## What was done
 
-`openstax/tooling/Dockerfile` copies `tools/` with no `.dockerignore`, so its
-`__pycache__` and the `.pytest_cache`/`.ruff_cache` next to it go to the builder. Done
-means a `.dockerignore` that excludes them and none of the copied paths, and the image
-builds.
+A `openstax/tooling/.dockerignore` keeps `__pycache__`, `.pytest_cache` and
+`.ruff_cache` out of the build context. The `Dockerfile` copies `tools/` and named
+files, none of them excluded.
 
-## Open questions
+## Verification
 
-None.
+`make image` in `openstax/tooling` built with the `.dockerignore` in place; the image's
+own test step passed (83 tests).

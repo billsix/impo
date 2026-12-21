@@ -1,0 +1,4 @@
+# Build context: the Dockerfile COPYs tools/ and named files. Keep caches out of it.
+**/__pycache__
+.pytest_cache
+.ruff_cache
