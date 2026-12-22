@@ -19,7 +19,20 @@ PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/
 RUN = $(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 	-v "$(shell cd .. && pwd)":/impo/study:z -w /impo/study/quiz $(IMAGE)
 
-.PHONY: help image bank test format build run clean
+# The mount/flag block shared by `shell` and `shell-exec`, so the interactive and
+# batch paths cannot drift.
+SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) \
+	-v "$(shell cd .. && pwd)":/impo/study:z -w /impo/study/quiz $(IMAGE)
+
+# The payload `shell-exec` hands bash: cwd pinned to quiz/, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /impo/study/quiz && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
+
+.PHONY: help image bank test format build run shell shell-exec clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -44,6 +57,16 @@ run: image bank ## (container) serve on port $(PORT); results in ./data; set QUI
 	$(CONTAINER_CMD) run -it --rm $(PODMAN_RUN_FLAGS) -p $(PORT):8080 \
 		-e QUIZ_ADMIN_PASSWORD -v "$(shell cd .. && pwd)":/impo/study:z -w /impo/study/quiz \
 		$(IMAGE) go run . -addr :8080 -data data
+
+shell: image ## Interactive shell in the Go image
+	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) bash
+
+# Batch twin of `shell`, no TTY. No prerequisites, so a runner never rebuilds the
+# image as a side effect; REQUIRE_IMAGE names the command to run when it is absent.
+shell-exec: ## Run CMD='...' or SCRIPT=<path under quiz/> in the Go image, no TTY
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under quiz/>))
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) bash $(SHELL_EXEC_ARGS)
 
 clean: ## Remove the binary and the copied banks (keeps data/)
 	rm -f quiz bank/*.json
