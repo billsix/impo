@@ -24,6 +24,19 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
   class `osbook.cls`, via `TEXINPUTS`) and the cross-book index
   `../openstax/tooling/tools/cnxml2tex/crossbook/` (section titles and published URLs
   for every "review" pointer).
+- **Run targets:** both Makefiles (`study/`, `study/quiz/`) take the container
+  template's `CONTAINER_CMD` detection and a `shell-exec` (`CMD='...'` or
+  `SCRIPT=<path>`, run in the Makefile's folder), the batch twin of `shell` sharing its
+  `SHELL_RUN_FLAGS`. `shell-exec` has no prerequisites: its `REQUIRE_IMAGE` line stops
+  with "run 'make image' first" when the image is absent. The rest of the template's
+  shape is left out on purpose (William Emerison Six <billsix@gmail.com>, 2026-12-22;
+  record: `tasks/archive/2026/12/22/study-containers-run-target-shape.md`):
+  `study/Dockerfile` has no Fedora `FROM` or dnf cache mounts of its own because it
+  builds `FROM ${BASE}`, the tooling image, which has both; there is no `REPO_MOUNT`
+  variable (`study` mounts the whole checkout at `/impo` as above, the quiz mounts only
+  `study/` at `/impo/study`, all it reads besides itself being `../bank/json/`); and
+  there is no `entrypoint/shell.sh`, since neither image needs per-shell setup
+  (`shell-exec` runs `bash -c` directly).
 - **Problems come from the converter's output:** `tools/problems.py` reads a book
   folder's generated `checkout/latex/sections/<module>.tex` (`make convert` in that
   folder), in the section order of the cross-book index — the same exercises the PDF
@@ -67,5 +80,6 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
 
 `make test`, `make literacy-tests`, `make cliff-notes`, `make bank`,
 `make problem-notebooks BOOK=prealgebra-2e [SECTIONS="3.2 11.3"]`; quiz:
-`make -C quiz test`. Status per deliverable (what is complete, what remains):
+`make -C quiz test`; in either folder `make shell` and `make shell-exec CMD='...'`.
+Status per deliverable (what is complete, what remains):
 `tasks/reference/study/status.md`.

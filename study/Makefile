@@ -34,8 +34,21 @@ RUN = $(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 NB_RUN = $(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 	-v "$(shell cd .. && pwd)":/impo:z -w /impo/study --entrypoint /bin/bash $(NOTEBOOK_IMAGE)
 
+# The mount/flag block shared by `shell` and `shell-exec`, so the interactive and
+# batch paths cannot drift.
+SHELL_RUN_FLAGS = --rm $(PODMAN_RUN_FLAGS) \
+	-v "$(shell cd .. && pwd)":/impo:z -w /impo/study $(IMAGE)
+
+# The payload `shell-exec` hands bash: cwd pinned to study/, then CMD or SCRIPT.
+SHELL_EXEC_ARGS = -c 'cd /impo/study && $(if $(CMD),$(CMD),exec bash $(SCRIPT))'
+
+# First line of a target that runs in the image and must not build it: say what
+# to run when the image is absent.
+REQUIRE_IMAGE = @$(CONTAINER_CMD) image exists $(IMAGE) || \
+	{ echo "no '$(IMAGE)' image: run 'make image' first"; exit 2; }
+
 .PHONY: help image notebook-image literacy-tests cliff-notes bank problem-notebooks \
-	test format shell update-pins clean
+	test format shell shell-exec update-pins clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -76,8 +89,14 @@ format: image ## (container) ruff --fix + ruff format over tools/ and tests/
 	$(RUN) -c 'ruff check --fix tools tests; ruff format tools tests'
 
 shell: image ## Interactive shell in the study image
-	$(CONTAINER_CMD) run -it --rm $(PODMAN_RUN_FLAGS) \
-		-v "$(shell cd .. && pwd)":/impo:z -w /impo/study $(IMAGE) /bin/bash
+	$(CONTAINER_CMD) run -it $(SHELL_RUN_FLAGS) /bin/bash
+
+# Batch twin of `shell`, no TTY. No prerequisites, so a runner never rebuilds the
+# image as a side effect; REQUIRE_IMAGE names the command to run when it is absent.
+shell-exec: ## Run CMD='...' or SCRIPT=<path under study/> in the study image, no TTY
+	$(if $(strip $(SCRIPT)$(CMD)),,$(error usage: make shell-exec CMD='...' | SCRIPT=<path under study/>))
+	$(REQUIRE_IMAGE)
+	$(CONTAINER_CMD) run $(SHELL_RUN_FLAGS) /bin/bash $(SHELL_EXEC_ARGS)
 
 clean: ## Remove output/
 	rm -rf output
