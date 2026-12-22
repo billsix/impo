@@ -20,7 +20,9 @@ CHECKOUT = checkout
 
 # Auto-set nested (--cgroups=disabled) under NESTED_PODMAN=1; empty on a normal
 # host. On `run` lines only, never `build` (podman build rejects --cgroups).
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # Mount the fetched+applied checkout at the fixed path /book. (The OpenStax
 # CNXML entrypoint scripts are NOT mounted -- trench uses its own build steps,

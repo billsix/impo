@@ -23,7 +23,9 @@ WITH_TEXLIVE ?= 0
 # Extra flags for every container `run` (never `build`). Auto-set to
 # --cgroups=disabled when nested inside a runClaude/runCrush sandbox
 # (NESTED_PODMAN=1); empty on a normal host. Overridable.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # shell and shell-exec share this run block so they cannot drift (mvp's
 # SHELL_RUN_FLAGS convention). The live tools/ + pyproject.toml are bind-mounted
