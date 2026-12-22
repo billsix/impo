@@ -1,6 +1,7 @@
 # Do the wrapper containers follow the template's run-target shape?
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+away batch)
 
 **Priority:** 7
 
@@ -32,7 +33,7 @@ Adopt `shell-exec` + `REQUIRE_IMAGE` (what lets an agent run the code without
 rebuilding), and record in `CLAUDE.md` that the `FROM` is inherited from the tooling
 image by design.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Adopt `shell-exec` and `REQUIRE_IMAGE` in `study` and `study/quiz`, and record the
-   rest as deliberate? (Recommended: yes.)
+1. Yes: adopt `shell-exec` and `REQUIRE_IMAGE` in `study` and `study/quiz`, and record
+   the rest as deliberate.
