@@ -42,6 +42,7 @@ from typing import Any
 # make4ht/tex4ht heading markup. Chapters split the book; sections stay ON the
 # chapter page as its subheadings (the right "On this page" bar reads them).
 CHAPTER: re.Pattern[str] = re.compile(r"<h2\b([^>]*)>(.*?)</h2>", re.DOTALL)
+# ID_RE: an id='...' attribute (group 1 the id). TAG_RE: any HTML tag.
 ID_RE: re.Pattern[str] = re.compile(r"id='([^']*)'")
 TAG_RE: re.Pattern[str] = re.compile(r"<[^>]+>")
 # The centered "Preface" banner tex4ht emits for the front matter -- dropped
@@ -75,12 +76,14 @@ class Page:
 
 def clean_text(inner: str) -> str:
     """Strip inner tags + collapse whitespace from a heading's inner HTML."""
+    # Each whitespace run becomes one space, once the tags are gone.
     return re.sub(r"\s+", " ", TAG_RE.sub("", inner)).strip()
 
 
 def parse_chapter(text: str) -> tuple[str, str]:
     """(number, title) from a chapter heading: 'Chapter 2  Introduction' ->
     ('2', 'Introduction'). Falls back to ('', text) if the prefix is absent."""
+    # "Chapter N  Title": group 1 is N, group 2 the title.
     m: re.Match[str] | None = re.match(r"Chapter\s+(\S+)\s+(.*)", text)
     if m is None:
         return "", text

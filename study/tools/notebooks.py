@@ -65,6 +65,9 @@ def to_markdown(snippets: list[str], media: str) -> list[str]:
     if len(parts) != len(snippets):
         raise RuntimeError("pandoc merged snippets (%d in, %d out)" % (len(snippets), len(parts)))
     return [
+        # Each Markdown image "![alt](file.png){attrs}" with a bare file name
+        # gets the media folder in front of the name (group 1 alt, 2 file, 3
+        # the optional attributes).
         re.sub(r"!\[([^\]]*)\]\(([^)/]+)\)(\{[^}]*\})?", r"![\1](%s/\2)" % media, p) for p in parts
     ]
 
@@ -81,11 +84,15 @@ def drop_crossrefs(tex: str) -> str:
     >>> drop_crossrefs(r"Use the \hyperref[mod:m1]{order of operations}.")
     'Use the order of operations.'
     """
+    # The "If you missed this problem, review \cref{...}." note, with an optional "\\"
+    # line break before it.
     text: str = re.sub(
         r"(\\\\)?\s*If you missed this problem, review\s*\\cref\{[^}]*\}\.?",
         "",
         tex,
     )
+    # A worded link "\hyperref[label]{words}" keeps its words (group 1); a bare
+    # "\cref{...}" is dropped.
     text = re.sub(r"\\hyperref\[[^\]]*\]\{([^{}]*)\}", r"\1", text)
     return re.sub(r"\\cref\{[^}]*\}", "", text).strip()
 

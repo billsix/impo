@@ -50,6 +50,8 @@ SHORT_LICENCE: dict[str, str] = {
     "http://creativecommons.org/licenses/by-nc-sa/4.0/": "CC BY-NC-SA 4.0",
     "http://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
 }
+# LANGUAGE: a collection's <md:language>en</md:language> (group 1 the code).
+# LICENCE_URL: the url of its <md:license> (group 1).
 LANGUAGE: re.Pattern[str] = re.compile(r"<md:language>([^<]+)</md:language>")
 LICENCE_URL: re.Pattern[str] = re.compile(r'<md:license url="([^"]*)"')
 COLUMNS: tuple[str, ...] = (
@@ -204,6 +206,7 @@ def survey(entry: dict[str, object], rejected: dict[str, str]) -> Book:
     name: str = str(entry["name"])
     raw: str = f"https://raw.githubusercontent.com/{ORGANISATION}/{name}/{entry['default_branch']}/"
     first_line: str = (fetch(raw + "LICENSE").splitlines() or [""])[0].strip()
+    # Each book slug in META-INF/books.xml, slug="..." (group 1).
     slugs: list[str] = re.findall(r'slug="([^"]+)"', fetch(raw + "META-INF/books.xml"))
     # The language each book declares in its collection XML (<md:language>).
     languages: set[str] = set()

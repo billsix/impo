@@ -33,6 +33,8 @@ MISMATCH: str = "mismatch"
 COMPUTED: str = "computed"
 MANUAL: str = "manual"
 
+# PART_MARK: a circled part letter, ⓐ to ⓗ. MATH: a "$...$" span (group 1 the
+# math inside).
 PART_MARK: re.Pattern[str] = re.compile(r"[ⓐⓑⓒⓓⓔⓕⓖⓗ]")
 MATH: re.Pattern[str] = re.compile(r"\$([^$]+)\$")
 # Words that may surround a bare expression without changing the task.
@@ -131,6 +133,10 @@ def clean(tex: str) -> str:
     '32r - s'
     """
     text: str = tex.replace("−", "-").replace("–", "-").replace("$", "")
+    # The cleanup, line by line: a font or text command keeps its argument; spacing
+    # commands, \left, \right, \displaystyle and \phantom{...} go; a worded link
+    # keeps its words; \label, \cref and \ref go; thousands commas go (30,000 ->
+    # 30000); a mixed number becomes a sum; a letter before "(" becomes a product.
     text = re.sub(r"\\(?:emph|textit|textbf|mathit|mathrm|text)\{([^{}]*)\}", r"\1", text)
     text = re.sub(r"\\[,;!:]|\\left|\\right|\\displaystyle|\\phantom\{[^}]*\}", "", text)
     text = text.replace("\\%", "/100").replace("\\le ", "\\leq ").replace("\\ge ", "\\geq ")
@@ -148,6 +154,8 @@ def clean(tex: str) -> str:
 def parse(tex: str) -> Value:
     """Parse one math string (antlr backend, then lark); ValueError if neither can."""
     text: str = clean(tex)
+    # Text that is not an expression: an underline, a blank ("_" or "_{}"), a box, a
+    # \text, a \quad, an environment, or a question mark.
     if not text or re.search(r"\\(?:underline|_|square|text|quad|begin)|_\{?\s*\}|\?", text):
         raise ValueError("not a parseable expression: %r" % tex)
     backend: str
@@ -171,6 +179,7 @@ def positive(value: Value) -> Value:
 
 def task_of(instruction: str, problem: str) -> str:
     """The verb that says what to do: the problem's own lead word, or the instruction's."""
+    # A lead word ending in a colon, e.g. "Simplify:" (group 1 the word).
     lead: re.Match[str] | None = re.match(r"\s*([A-Za-z]+)\s*:", problem)
     words: list[str] = ([lead.group(1).lower()] if lead else []) + instruction.lower().split()
     word: str
@@ -186,12 +195,14 @@ def bare_parts(problem: str) -> list[str] | None:
     pieces: list[str] = [p for p in PART_MARK.split(problem)]
     texts: list[str] = pieces[1:] if len(pieces) > 1 else pieces
     lead: str = pieces[0] if len(pieces) > 1 else ""
+    # The lowercase words outside math in the lead must all be filler.
     if lead and not set(re.findall(r"[a-z]+", MATH.sub(" ", lead).lower())) <= FILLER:
         return None
     parts: list[str] = []
     text: str
     for text in texts:
         found: list[str] = MATH.findall(text)
+        # The lowercase words outside math in this part.
         words: set[str] = set(re.findall(r"[a-z]+", MATH.sub(" ", text).lower())) - {
             "item",
             "begin",
@@ -210,6 +221,7 @@ def answer_parts(answer: str, count: int) -> list[str] | None:
     """The book answer's text per part (None when the counts differ)."""
     pieces: list[str] = [p for p in PART_MARK.split(answer)]
     texts: list[str] = pieces[1:] if len(pieces) > 1 else pieces
+    # The itemize begin and end and each bare "\item[]" become a space.
     texts = [re.sub(r"\\(?:begin|end)\{itemize\}|\\item\[\]", " ", t).strip() for t in texts]
     return texts if len(texts) == count and all(texts) else None
 
@@ -249,8 +261,10 @@ def expected_value(text: str, task: str) -> Value:
         return sympy.zoo
     if "not a real number" in text:
         return sympy.nan  # matched by any non-real computed value (see same)
+    # A quotient with a remainder, e.g. "17 R 2".
     if re.search(r"\d\s*R\s*\d", text):
         raise ValueError("a quotient with a remainder")
+    # No lowercase letter before the "=", e.g. "25+74=99" (the book wrote the sum out).
     if "=" in text and not re.search(r"[a-z]", text.split("=")[0].replace("emph", "")):
         text = text.rsplit("=", 1)[1]  # "25+74=99": the book wrote the sum out
     value: Value = parse(text)

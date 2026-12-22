@@ -275,6 +275,8 @@ _GREEK_CAP_LATIN: dict[int, str] = {
     0x3A7: "X",
 }
 
+# A whole LaTeX environment pasted as text, "\begin{NAME} ... \end{NAME}" with the same
+# NAME at both ends (group 1), over any lines.
 _RAW_LATEX_ENV: re.Pattern[str] = re.compile(
     r"\\begin\{([a-zA-Z*]+)\}.*?\\end\{\1\}",
     re.DOTALL,
@@ -325,6 +327,7 @@ def _esc_text_raw_latex(s: str) -> str:
             "REINTERPRETING AS DISPLAY MATH: %s\n"
             % (
                 (globals().get("_CURMOD") or "?").upper(),
+                # Each whitespace run becomes one space, for the one-line warning.
                 re.sub(r"\s+", " ", block)[:90],
             )
         )
@@ -374,6 +377,7 @@ def _esc_text_core(s: str) -> str:
 
 
 def collapse_ws(s: str) -> str:
+    # Each run of spaces, tabs and newlines becomes one space.
     return re.sub(r"[ \t\n\r]+", " ", s)
 
 
@@ -1249,6 +1253,7 @@ def _empty_script(x: str) -> bool:
 
 
 def _emval(w: str) -> float:
+    # A length in em, e.g. "0.5em" or "-1em" (group 1 the number).
     m: re.Match[str] | None = re.match(r"(-?[\d.]+)\s*em", w)
     return float(m.group(1)) if m else 0.2
 
@@ -1314,6 +1319,7 @@ def _mtable(node: _Element) -> str:
 
 def math_to_latex(mnode: _Element, display: bool = False) -> str:
     inner: str = mml(mnode).strip()
+    # Each whitespace run becomes one space.
     inner = re.sub(r"\s+", " ", inner)
     # drop trailing math-spacing commands (\, \; \: \! \ ) -- a whitespace
     # <mtext> renders to a control space, and a later strip() would leave a bare
@@ -1693,6 +1699,7 @@ _ALL_TARGETS: set[str] = set()  # every referenced target-id across the whole co
 def mklabel(raw_id: str | None, mid: str | None = None) -> str:
     """Map a CNXML id to a safe, module-scoped LaTeX label."""
     m: str = mid if mid is not None else _CURMOD
+    # Each character other than a letter or digit becomes "-".
     safe: str = re.sub(r"[^A-Za-z0-9]", "-", raw_id or "")
     return "x%s-%s" % (m, safe) if m else "x" + safe
 
@@ -1745,6 +1752,7 @@ def cleanup_latex(s: str) -> str:
     # a \\ immediately followed by [ is misread as \\[<dimen>]; we never emit
     # an optional line-break length, so protect the bracket with {}.
     s = re.sub(r"(\\\\)(\s*)\[", r"\1\2{}[", s)
+    # Three or more newlines in a row become one blank line.
     s = re.sub(r"\n{3,}", "\n\n", s)
     s = s.replace(
         _MNL,
@@ -1793,6 +1801,8 @@ _SKIP_WRAP: re.Pattern[str] = re.compile(
     r"\\(includegraphics|input|subfile|printanswerkey|tableofcontents|"
     r"frontmatter|mainmatter|backmatter|OSfrontmatter)\b"
 )
+# An inline math span "$...$" whose dollars are not escaped (the whole span is group 1,
+# so re.split keeps it).
 _INLINE_MATH: re.Pattern[str] = re.compile(
     r"((?<!\\)\$.*?(?<!\\)\$)"
 )  # capturing -> re.split keeps spans
@@ -1830,6 +1840,7 @@ def wrap_latex(s: str, width: int = WRAP_WIDTH) -> str:
         st: str = line.strip()
         if nowrap:
             out.append(line)
+            # A line that ends an environment, "\end{NAME}" (group 1 the name).
             _endm: re.Match[str] | None = re.match(r"\\end\{([a-zA-Z*]+)\}", st)
             if st == r"\]" or (_endm and _endm.group(1) in _NOWRAP_ENVS):
                 nowrap = False
@@ -1838,6 +1849,7 @@ def wrap_latex(s: str, width: int = WRAP_WIDTH) -> str:
             out.append(line)
             nowrap = True
             continue
+        # A line that begins an environment, "\begin{NAME}" (group 1 the name).
         m: re.Match[str] | None = re.match(r"\\begin\{([a-zA-Z*]+)\}", st)
         if m and m.group(1) in _NOWRAP_ENVS:
             out.append(line)
@@ -2225,6 +2237,7 @@ def _ex_html_to_latex(s: str) -> str:
         if new == out:
             break
         out = new
+    # Three or more newlines in a row become one blank line.
     return re.sub(r"\n{3,}", "\n\n", out).strip()
 
 
@@ -2380,6 +2393,7 @@ def _title_to_ascii(s: str) -> str:
         s = s.replace(k, v)
     s = re.sub(r"\\[a-zA-Z]+\*?", "", s)  # drop any command (\emph, \text, ...)
     s = re.sub(r"[{}$^_\\~]", "", s)  # strip markup chars (incl. all math shifts)
+    # Each whitespace run becomes one space.
     s = re.sub(r"\s+", " ", s).strip()
     return s or "section"
 
@@ -2526,6 +2540,7 @@ def _imgname(raw: str | None) -> str:
     n: str = os.path.basename(raw or "")
     if n.lower().endswith(".svg"):
         n = n[:-4] + ".pdf"  # pdflatex can't embed SVG; the build converts it
+    # Each space that follows a space becomes "\space " (LaTeX would merge the two).
     return re.sub(r"(?<= ) ", r"\\space ", n)
 
 
@@ -2585,6 +2600,7 @@ def render_figure(node: _Element, labels: set[str]) -> str:
     capt: str = inline(cap, labels).strip() if cap is not None else ""
     capt = re.sub(r"\s+", " ", capt.replace(r"\NLBREAK", " ")).strip()
     capt = _defootnote(capt)
+    # Each circled sub-part marker, e.g. "ⓐ", becomes its plain form in parentheses.
     capt = re.sub(_CIRCLED_CLASS, lambda m: "(%s)" % _CIRCLED_TO_PLAIN[m.group()], capt)
     lab: str = "\\label{%s}" % mklabel(eid) if eid else ""
     inc: str = "\\includegraphics[width=\\maxfigwidth]{%s}" % src if src else ""
@@ -3069,6 +3085,7 @@ def render_table(node: _Element, labels: set[str]) -> str:
         title_el: _Element | None = node.find(C + "title")
         cap: str = ""
         if title_el is not None:
+            # Each whitespace run in the title becomes one space.
             cap = re.sub(
                 r"\s+",
                 " ",
@@ -3126,6 +3143,7 @@ def _render_prose_table(
         # a longtable steps the table counter even without a caption; the
         # caption below (or nothing, for an unnumbered table) is what counts
         tab.append("\\addtocounter{table}{-1}")
+    # A blank line (blanks allowed) inside the table becomes a plain newline.
     body: str = re.sub(r"\n[ \t]*\n", "\n", "\n".join(tab))
     table: str = (
         "{\\small\\setlength{\\tabcolsep}{4pt}\\arrayrulecolor{OScolor}%\n" + body + "}"
@@ -3136,6 +3154,7 @@ def _render_prose_table(
         title_el: _Element | None = node.find(C + "title")
         cap: str = ""
         if title_el is not None:
+            # Each whitespace run in the title becomes one space.
             cap = re.sub(
                 r"\s+",
                 " ",

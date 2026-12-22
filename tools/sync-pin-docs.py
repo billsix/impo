@@ -15,6 +15,10 @@ ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
 ORIGINAL: re.Pattern[str] = re.compile(
     r"`fetch\.sh`\s+pins\s+\*\*`([0-9a-f]{40})`\*\*\s+—\s+the\s+merge-base\s+where\s+the\s+"
 )
+# ORIGINAL, CURRENT: the two wordings of a book CLAUDE.md's pin sentence,
+# "`fetch.sh` pins **`SHA`** — the merge-base where the ..." and "..., the head
+# of OpenStax's default branch" (group 1 the 40-hex SHA). PIN: the PIN_SHA= line of
+# fetch.sh (group 1 the SHA).
 CURRENT: re.Pattern[str] = re.compile(
     r"`fetch\.sh`\s+pins\s+\*\*`([0-9a-f]{40})`\*\*,\s+the\s+head\s+of\s+OpenStax's\s+default\s+branch"
 )
