@@ -47,7 +47,9 @@ clean-output: ## Remove the collected output/ tree (book folders' own outputs ar
 # tasks/reference/git-workflow-conventions.md.
 .PHONY: ci-local
 CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 .PHONY: format-markdown
 format-markdown: ## Rewrap the repo's Markdown to 88 columns (mdformat in the openstax/tooling image; .mdformat.toml)

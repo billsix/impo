@@ -65,9 +65,9 @@ make dist         # PDF + EPUB + chunked HTML  (convert runs as needed)
 
 `pdf`/`html`/`epub` depend on the `checkout/latex/.converted` stamp, so they auto-run
 the converter when the CNXML changed — you never run `make convert` by hand. Nested
-podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` when driven from a
-`NESTED_PODMAN=1` sandbox and is empty on a normal host; it is threaded into every
-`run`, never `build`.
+podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` where the cgroup tree is
+read-only when driven from a `NESTED_PODMAN=1` sandbox and is empty on a normal host; it
+is threaded into every `run`, never `build`.
 
 ## Changing the toolchain
 

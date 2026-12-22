@@ -28,7 +28,9 @@ APPLIED = $(CHECKOUT)/.applied
 # byte-identical behavior -- on a normal host. Overridable:
 #   make dist PODMAN_RUN_FLAGS='--cgroups=disabled --network=host'
 # On `run` lines only, never `build` (podman build rejects --cgroups).
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 # Mount the book checkout at /book, plus the shared entrypoint scripts over
 # /usr/local/bin so a toolchain edit takes effect without an image rebuild

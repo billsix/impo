@@ -24,8 +24,8 @@ make html         # chunked HTML  -> checkout/output/
 make help         # list all targets
 ```
 
-Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` inside a
-`NESTED_PODMAN=1` sandbox and expands empty on a normal host.
+Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` where the cgroup
+tree is read-only inside a `NESTED_PODMAN=1` sandbox and expands empty on a normal host.
 
 ## Content & license
 

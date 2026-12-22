@@ -171,6 +171,6 @@ make html         # build the HTML web edition (Furo theme) -> checkout/output/h
 make epub         # build the EPUB web edition (themed)      -> checkout/output/epub/bookW.epub
 ```
 
-Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` under a
-`NESTED_PODMAN=1` sandbox, empty on a normal host; threaded into every `run`, never
-`build`.
+Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` where the cgroup
+tree is read-only under a `NESTED_PODMAN=1` sandbox, empty on a normal host; threaded
+into every `run`, never `build`.

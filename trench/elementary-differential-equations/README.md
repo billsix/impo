@@ -36,8 +36,8 @@ chapters, right "On this page" bar = that chapter's sections), teal palette, and
 Prev/Next. Both reuse the phase-3 figures (`make figures`, run automatically). See the
 book [`CLAUDE.md`](./CLAUDE.md) for the pipeline and its gotchas.
 
-Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` inside a
-`NESTED_PODMAN=1` sandbox and expands empty on a normal host.
+Nested podman: `PODMAN_RUN_FLAGS` auto-applies `--cgroups=disabled` where the cgroup
+tree is read-only inside a `NESTED_PODMAN=1` sandbox and expands empty on a normal host.
 
 ## Content & license
 

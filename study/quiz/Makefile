@@ -12,7 +12,9 @@
 CONTAINER_CMD ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 IMAGE = impo-quiz
 PORT ?= 8080
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 RUN = $(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) \
 	-v "$(shell cd .. && pwd)":/impo/study:z -w /impo/study/quiz $(IMAGE)
