@@ -30,13 +30,13 @@ first. Added 2026-11-21 (William Emerison Six <billsix@gmail.com>).
   `SHELL_RUN_FLAGS`. `shell-exec` has no prerequisites: its `REQUIRE_IMAGE` line stops
   with "run 'make image' first" when the image is absent. The rest of the template's
   shape is left out on purpose (William Emerison Six <billsix@gmail.com>, 2026-12-22;
-  record: `tasks/study-containers-run-target-shape.md`): `study/Dockerfile` has no
-  Fedora `FROM` or dnf cache mounts of its own because it builds `FROM ${BASE}`, the
-  tooling image, which has both; there is no `REPO_MOUNT` variable (`study` mounts the
-  whole checkout at `/impo` as above, the quiz mounts only `study/` at `/impo/study`,
-  all it reads besides itself being `../bank/json/`); and there is no
-  `entrypoint/shell.sh`, since neither image needs per-shell setup (`shell-exec` runs
-  `bash -c` directly).
+  record: `tasks/archive/2026/12/22/study-containers-run-target-shape.md`):
+  `study/Dockerfile` has no Fedora `FROM` or dnf cache mounts of its own because it
+  builds `FROM ${BASE}`, the tooling image, which has both; there is no `REPO_MOUNT`
+  variable (`study` mounts the whole checkout at `/impo` as above, the quiz mounts only
+  `study/` at `/impo/study`, all it reads besides itself being `../bank/json/`); and
+  there is no `entrypoint/shell.sh`, since neither image needs per-shell setup
+  (`shell-exec` runs `bash -c` directly).
 - **Problems come from the converter's output:** `tools/problems.py` reads a book
   folder's generated `checkout/latex/sections/<module>.tex` (`make convert` in that
   folder), in the section order of the cross-book index — the same exercises the PDF
