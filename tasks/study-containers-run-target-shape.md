@@ -1,39 +1,43 @@
-# Do the wrapper containers follow the template's run-target shape?
+# Do the study containers follow the template's run-target shape?
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
-away batch)
-
-**Priority:** 7
-
-**Difficulty:** 4
+**Completed:** 2026-12-22 (William Emerison Six <billsix@gmail.com>, go-ahead in an away
+batch; work by the agent)
 
 **Source:** github.com/billsix/runClaudeInContainer
 `tasks/review/2026/12/21/fleet-template-conformance.md`, finding 9 and "Deliberate
 variations" (impo `study`).
 
-## BLUF
+## Outcome
 
-The fleet check found the template's run-target shape (`CONTAINER_CMD` detection, a
-`REPO_MOUNT` variable, `shell-exec`, `REQUIRE_IMAGE`, `shell.sh` ending in
-`exec bash "$@"`) mostly absent from impo's `study` and `study/quiz` containers, and
-nothing records whether that is deliberate. Done means either the shape is adopted
-(where it fits) or `CLAUDE.md` records why not, so the next fleet check reads it as a
-deliberate variation.
+The fleet check of 2026-12-21 found the template's run-target shape (`CONTAINER_CMD`
+detection, a `REPO_MOUNT` variable, `shell-exec`, `REQUIRE_IMAGE`, `shell.sh` ending in
+`exec bash "$@"`) mostly absent from `study` and `study/quiz`, with nothing recording
+whether that was deliberate. The maintainer chose the agent's recommendation: adopt
+`shell-exec` and `REQUIRE_IMAGE`, and record the rest as deliberate. The record is the
+"Run targets" bullet in `study/CLAUDE.md`.
 
-## Context
+## What each container took, and what is recorded as deliberate
 
-- Both build on the openstax tooling image (`ARG BASE`), so they have no Fedora `FROM`
-  of their own; neither has `shell-exec`.
-- Which containers lack what: the review record's table (rows `impo/study`,
-  `impo/study/quiz`).
+| Container | Before | Changed | Recorded as deliberate |
+| -- | -- | -- | -- |
+| `study` | `CONTAINER_CMD` detection already; `shell` with its own flags; no `shell-exec` | `SHELL_RUN_FLAGS` shared by `shell` and a new `shell-exec` (cwd `/impo/study`), `REQUIRE_IMAGE` | `FROM ${BASE}` (the tooling image holds the Fedora 45 base and dnf cache mounts); whole checkout at `/impo` with no `REPO_MOUNT` variable; no `entrypoint/shell.sh` |
+| `study/quiz` | `CONTAINER_CMD` detection already; no `shell`, no `shell-exec` | new `shell` and `shell-exec` sharing `SHELL_RUN_FLAGS` (cwd `/impo/study/quiz`), `REQUIRE_IMAGE` | only `study/` mounted (at `/impo/study`), no `REPO_MOUNT`; no `entrypoint/shell.sh` |
 
-## Recommendation (agent, 2026-12-21)
+`shell-exec` has no prerequisites in either; the other targets (`test`, `bank`,
+`update-pins` and the rest) keep their `image` prerequisites, which this task did not
+change. The `PODMAN_RUN_FLAGS` lines were left as they were, so the
+`cgroups-probe-2026-12-22` branch merges cleanly (checked with `git merge-tree`).
 
-Adopt `shell-exec` + `REQUIRE_IMAGE` (what lets an agent run the code without
-rebuilding), and record in `CLAUDE.md` that the `FROM` is inherited from the tooling
-image by design.
+## Verification (2026-12-22, nested podman in the sandbox)
 
-## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
-
-1. Yes: adopt `shell-exec` and `REQUIRE_IMAGE` in `study` and `study/quiz`, and record
-   the rest as deliberate.
+- `make -n shell-exec CMD=true` printed the `image exists` test and the expected `run`
+  line (no `-it`, the shared flags, the right mount and cwd) in both.
+- `make shell-exec` with neither `CMD` nor `SCRIPT` printed the usage error and exited 2
+  in both.
+- Neither image (`impo-study`, `impo-quiz`) was built, so `make shell-exec CMD=true`
+  printed "no '<image>' image: run 'make image' first" and exited 2 in both. A real
+  `shell-exec` run was not possible without building them, and no image was built for
+  this task.
+- `make help` lists `shell` and `shell-exec` in both.
+- Markdown: the pinned mdformat over `study/CLAUDE.md` (not the whole-repo
+  `make format-markdown`).
