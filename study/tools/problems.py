@@ -39,6 +39,10 @@ BOOK_FOLDERS: dict[str, str] = {
 }
 BOOK_CODES: dict[str, str] = {slug: code for code, (slug, _) in studytex.crossbook.BOOKS.items()}
 
+# EXERCISE, ANSWER: the body of an exercise or answer environment (group 1).
+# SUBSECTION: a "\subsection{Title}" or "\subsection*{Title}" (group 1 the title).
+# INSTRUCTION: "In the following exercises, VERB ..." or "For the following
+# exercise ..." up to a "." or ":" (group 1 the instruction).
 EXERCISE: re.Pattern[str] = re.compile(r"\\begin\{exercise\}(.*?)\\end\{exercise\}", re.S)
 ANSWER: re.Pattern[str] = re.compile(r"\\begin\{answer\}(.*?)\\end\{answer\}", re.S)
 SUBSECTION: re.Pattern[str] = re.compile(r"\\subsection\*?\{([^}]*)\}")

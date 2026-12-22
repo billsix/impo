@@ -324,6 +324,8 @@ def to_html(snippets: dict[str, str]) -> dict[str, str]:
     ).stdout
     found: dict[str, str] = {
         m.group(1): m.group(2).strip()
+        # Each "<div id="KEY">...</div>" block of the pandoc output: group 1 is the key,
+        # group 2 the HTML inside (re.S lets it span lines).
         for m in re.finditer(r'<div id="([^"]+)">\n?(.*?)\n?</div>', html, re.S)
     }
     missing: list[str] = [key for key in snippets if key not in found]

@@ -37,6 +37,7 @@ INDEX_DIR: str = os.path.join(
     "crossbook",
     "index",
 )
+# A module id in a page name, e.g. "mod-m12345": group 1 is "m12345".
 MODULE_IN_PAGE: re.Pattern[str] = re.compile(r"mod-(m\d+)")
 
 

@@ -73,6 +73,7 @@ def extract_body(s: str) -> str:
     """If given a full master, keep from the Preface to the final \\end{document}
     (drops the hand title/license/TOC front matter and the \\end{document}); pandoc
     --toc / tex4ht build the web TOC. A pre-extracted chapter/body passes through."""
+    # The Preface bookmark, "\pdfbookmark[0]{Preface}", where the body starts.
     m: re.Match[str] | None = re.search(r"\\pdfbookmark\[0\]\{Preface\}", s)
     if m is None:
         return s
@@ -82,6 +83,8 @@ def extract_body(s: str) -> str:
 
 def rewrite_sectioning(s: str) -> str:
     s = s.replace(r"\chaptertitle{", r"\chapter{")
+    # A "\newsection{..}{..}{Title}" becomes "\section{Title}" (group 1 the title);
+    # a "\sectiontitle{...}" is dropped.
     s = re.sub(
         r"\\newsection\s*\{[^}]*\}\s*\{[^}]*\}\s*\{([^}]*)\}",
         r"\\section{\1}",

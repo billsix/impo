@@ -19,6 +19,10 @@ BOOKS          := $(OPENSTAX_BOOKS) $(TRENCH_BOOKS)
 
 .PHONY: help books list-books clean-output publish-pages $(BOOKS)
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 	  awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'

@@ -20,6 +20,8 @@ if CROSSBOOK_DIR not in sys.path:
 
 import crossbook  # noqa: E402 -- found through CROSSBOOK_DIR
 
+# A section pointer, a two-character book code and a section number, e.g. "IA 8.2":
+# group 1 is the code, group 2 the section.
 SECTION_POINTER: re.Pattern[str] = re.compile(r"^([A-Z][A-Z0-9]) (\d+\.\d+)$")
 
 

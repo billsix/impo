@@ -25,6 +25,7 @@ def fix_content(c: str) -> str:
     c = _MATH.sub(r"}\1\\text{", c)
     # math-spacing commands (\, \; \: \!) are invalid inside pandoc's \text{} ->
     # collapse to a plain space (text mode allows ordinary spaces).
+    # Each math-spacing command, "\,", "\;", "\:" or "\!", becomes a space.
     c = re.sub(r"\\[,;:!]", " ", c)
     # textcomp currency commands pandoc's math reader doesn't know -> Unicode
     # (the PDF build keeps the real commands; this is the temp HTML/EPUB copy).
@@ -34,6 +35,8 @@ def fix_content(c: str) -> str:
         (r"pounds", "£"),
         (r"textsterling", "£"),
     ):
+        # The currency command, e.g. "\texteuro" or "\texteuro{}",
+        # becomes its character.
         c = re.sub(r"\\" + cmd + r"(\{\})?", ch, c)
     # text-mode commands invalid inside a math \text{} -> break out as math.
     # re.sub (not str.replace) so a replacement's own text isn't re-scanned
@@ -45,6 +48,7 @@ def fix_content(c: str) -> str:
         (r"dots", r"\dots"),
         (r"ldots", r"\ldots"),
     ):
+        # The text-mode command, with or without "{}", is broken out of \text{} as math.
         c = re.sub(r"\\" + cmd + r"(\{\})?", lambda m, mm=math: "}" + mm + r"\text{", c)
     # an em-dash ligature in text mode trips pandoc's math reader -> Unicode
     c = c.replace("---", "—").replace("--", "–")
@@ -186,6 +190,7 @@ def main(argv: list[str]) -> None:
         # {N} column-count argument as a stray "N" before the content -- the bare
         # floating "2" seen above each Review-Questions block. Strip the argument
         # (HTML reflows, so print column count is irrelevant to the web edition).
+        # A "\begin{multicols}{N}" loses its "{N}" column count.
         out = re.sub(r"\\begin\{multicols\}\s*\{[^}]*\}", r"\\begin{multicols}", out)
         # \begin{oscode}: our verbatim code env (osbook-envs.sty) is unknown to
         # pandoc; rename to `verbatim`, which pandoc reads as a fenced code block
@@ -196,11 +201,13 @@ def main(argv: list[str]) -> None:
         # \surd (the converter's spelling of a bare U+221A, used as a tick mark
         # in prose) is unknown to pandoc's math reader, which then prints the
         # TeX itself. The character is read as it stands.
+        # A "\surd" not followed by a letter, and one space after it, becomes "√".
         out = re.sub(r"\\surd(?![A-Za-z]) ?", "√", out)
         # the PDF's line break inside a wrapping table cell
         out = out.replace(r"\OScellbreak", r"\newline")
         # the converter's spelling of a second space in an image file name;
         # pandoc keeps a run of spaces in a file name as it stands
+        # A "\space " right after a space becomes a plain space.
         out = re.sub(r"(?<= )\\space ", " ", out)
         with open(path, "w", encoding="utf-8") as f:
             f.write(out)

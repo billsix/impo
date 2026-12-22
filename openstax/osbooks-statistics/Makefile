@@ -124,6 +124,10 @@ image-import: ## Load an image tar: make image-import FILE=foo.tar
 clean: ## Remove build artifacts (checkout/output and the convert stamp)
 	rm -rf $(CHECKOUT)/output/* $(CHECKOUT)/latex/.converted
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 help: ## Show this help
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'

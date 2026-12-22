@@ -71,6 +71,8 @@ def label_map(pages: list[str]) -> dict[str, str]:
             if "envhead" not in (span.get("class") or ""):
                 continue
             text = "".join(span.itertext())
+            # An item label at the start of a heading, e.g. "Figure 10.6.": group 1 the
+            # kind, group 2 the number.
             m = re.match(
                 r"\s*(Figure|Table|Example|Equation)\s+(\d+(?:\.\d+)*)\.",
                 text,
