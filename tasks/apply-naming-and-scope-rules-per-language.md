@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (Python, bash, JavaScript)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead William Emerison Six <billsix@gmail.com>, 2026-12-23)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -87,7 +87,26 @@ change: in `openstax/tooling/entrypoint/pdf.sh` the single-use `bn` was absorbed
   type-check or build, tests), and record the result.
 - [ ] Write the done-record: what changed, what was left alone and why, per language.
 
+## Decisions
+
+Made by the agent at its discretion, as authorized by William Emerison Six
+<billsix@gmail.com>, 2026-12-23.
+
+1. **In scope:** `openstax/tooling/tools/` (the converter and the web tools), `study/`,
+   `tools/` and `trench/elementary-differential-equations/` (its scripts and `tools/`),
+   all written by the maintainer.
+2. **Out of scope:** the books' content (OpenStax's and Trench's); the exercise-fetch
+   script, which cannot be run here to check a change; `tools/ci_local.py`, a vendored
+   copy whose original is in github.com/billsix/runClaudeInContainer; the two ePiX
+   install scripts under `study/notebooks/entrypoint/`, copies of
+   github.com/billsix/geometricalgebra's; one-shot scripts under `tasks/adhoc/`; and
+   `openstax/tooling/entrypoint/`, done in the fleet pass of 2026-11-26.
+3. **Every book is built by these scripts**, so a change goes in only where its effect
+   can be checked: the converter by comparing the LaTeX of every fetched book before and
+   after, the others by comparing what they print or write.
+4. **The 45 `fetch.sh` and `apply.sh` copies** are judged once, on
+   `tools/book-template/`; a change there would touch every folder.
+
 ## Open questions
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+None; scope is settled under "Decisions".
