@@ -101,8 +101,9 @@ def main(argv: list[str]) -> int:
     for _, used in sites.values():
         once.update(used)
     print(f"total: {megabytes(total)} MB in {len(sites)} sites")
-    deduplicated: str = megabytes(sum(once.values()))
-    print(f"total with each shared file counted once: {deduplicated} MB")
+    print(
+        f"total with each shared file counted once: {megabytes(sum(once.values()))} MB"
+    )
     print(f"GitHub Pages limit: {LIMIT_MB} MB")
     return 0
 

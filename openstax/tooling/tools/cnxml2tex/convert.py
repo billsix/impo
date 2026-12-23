@@ -58,8 +58,10 @@ DEFER_PKG: str = "osbook-defer"
 
 
 def _slugs() -> list[str]:
-    fs: list[str] = sorted(glob.glob(os.path.join(COLLECTIONS, "*.collection.xml")))
-    return [os.path.basename(f)[: -len(".collection.xml")] for f in fs]
+    return [
+        os.path.basename(f)[: -len(".collection.xml")]
+        for f in sorted(glob.glob(os.path.join(COLLECTIONS, "*.collection.xml")))
+    ]
 
 
 COLLECTION_SLUGS: list[str] = _slugs()
@@ -1348,8 +1350,7 @@ def _depth0_positions(s: str, ch: str) -> list[int]:
     out: list[int] = []
     depth: int = 0
     i: int = 0
-    n: int = len(s)
-    while i < n:
+    while i < len(s):
         c: str = s[i]
         if c == "\\":
             i += 2  # skip a control sequence / escaped char
@@ -1380,8 +1381,7 @@ def _has_depth0_separator(s: str) -> bool:
     _depth0_positions skips \-escapes, so it never sees the comma in a \, separator."""
     depth: int = 0
     i: int = 0
-    n: int = len(s)
-    while i < n:
+    while i < len(s):
         c: str = s[i]
         if c == "\\":
             if depth == 0 and (
@@ -1980,8 +1980,7 @@ def opt_label(node: _Element) -> str:
 
 
 def get_title(node: _Element) -> _Element | None:
-    t: _Element | None = node.find(C + "title")
-    return t
+    return node.find(C + "title")
 
 
 # --------------------------------------------------------------------------
@@ -2518,10 +2517,9 @@ def render_equation(node: _Element, labels: set[str]) -> str:
         else:
             rows: list[str] = [_align_row(r) for r in pieces]
             body = "\\begin{aligned}\n%s\n\\end{aligned}" % " \\\\\n".join(rows)
-    unnful: bool = node.get("class", "") == "unnumbered"
     eid: str | None = node.get("id")
-    referenced: bool = eid in labels
-    if unnful or not referenced:
+    # unnumbered in the source, or never referenced: no number to print
+    if node.get("class", "") == "unnumbered" or eid not in labels:
         return "\\[\n%s\n\\]" % body
     return "\\begin{equation}\\label{%s}\n%s\n\\end{equation}" % (mklabel(eid), body)
 
@@ -3246,8 +3244,7 @@ def module_heading(command: str, title: str, mid: str, unnumbered: bool) -> str:
 
 def convert_module(mid: str, standalone: bool = True) -> str:
     global _CURMOD, _LOCAL_IDS, _UNNUMBERED_MODULE
-    path: str = os.path.join(MODULES, mid, "index.cnxml")
-    tree: _ElementTree = parse(path)
+    tree: _ElementTree = parse(os.path.join(MODULES, mid, "index.cnxml"))
     root: _Element = tree.getroot()
     _CURMOD = mid
     _UNNUMBERED_MODULE = is_unnumbered_module(root.get("class") or "")
@@ -3308,7 +3305,6 @@ def convert_module(mid: str, standalone: bool = True) -> str:
                 "\\end{description}\n" % "\n".join(entries)
             )
 
-    sec_cmd: str = MODULE_CMD
     body_all: str = "\n\n".join(x for x in [obj_tex, body, gloss_tex] if x.strip())
     body_all = cleanup_latex(body_all)
     body_all = wrap_latex(body_all)
@@ -3319,7 +3315,7 @@ def convert_module(mid: str, standalone: bool = True) -> str:
     if prereq_tex:
         body_all = prereq_tex + "\n" + body_all
     section_block: str = "\\setcounter{exercise}{0}%s\n\n%s\n" % (
-        module_heading(sec_cmd, title, mid, _UNNUMBERED_MODULE),
+        module_heading(MODULE_CMD, title, mid, _UNNUMBERED_MODULE),
         body_all,
     )
 
@@ -3348,9 +3344,9 @@ def write_module(mid: str) -> str:
 # collection / volume assembly (Phase 2)
 # --------------------------------------------------------------------------
 def convert_collection(slug: str) -> tuple[str, list[str]]:
-    cpath: str = os.path.join(COLLECTIONS, "%s.collection.xml" % slug)
-    tree: _ElementTree = parse(cpath)
-    root: _Element = tree.getroot()
+    root: _Element = parse(
+        os.path.join(COLLECTIONS, "%s.collection.xml" % slug)
+    ).getroot()
     title: str | None = None
     for t in root.iter(MD + "title"):
         title = t.text

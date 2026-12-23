@@ -175,8 +175,7 @@ def main(argv: list[str]) -> int:
     name: str
     for name in argv[1:] or list(bank.SUBJECTS):
         subject: bank.Subject = bank.load(name)
-        problems: list[str] = bank.check(subject)
-        if problems:
+        if bank.check(subject):
             print("literacy: %s has bank problems; run tools/bank.py check" % name, file=sys.stderr)
             status = 1
             continue

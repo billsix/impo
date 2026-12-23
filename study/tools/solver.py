@@ -282,8 +282,7 @@ def expected_value(text: str, task: str) -> Value:
 def decimals(value: Value) -> int | None:
     """Decimal places of a Float answer (the book rounded to them), else None."""
     if isinstance(value, sympy.Float):
-        digits: str = sympy.sstr(value).split(".")[-1].rstrip("0")
-        return len(digits)
+        return len(sympy.sstr(value).split(".")[-1].rstrip("0"))
     return None
 
 

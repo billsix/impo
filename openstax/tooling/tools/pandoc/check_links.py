@@ -54,8 +54,8 @@ def check(root: str, strict: bool) -> tuple[list[str], list[str]]:
                 if os.path.exists(os.path.join(root, target)):
                     continue
                 line: str = "%s/%s -> %s" % (book, page, target)
-                top: str = target.split(os.sep, 1)[0]
-                if top in books or strict:
+                # the target's first path part is the book it points into
+                if target.split(os.sep, 1)[0] in books or strict:
                     broken.append(line)
                 else:
                     unpublished.append(line)
