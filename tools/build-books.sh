@@ -28,7 +28,7 @@ mkdir -p "$OUT" "$LOGDIR"
 
 # Resolve a name to its folder: openstax/osbooks-<name>, openstax/<name>, trench/<name>.
 resolve() {
-    local n=$1
+    local n=$1 d
     for d in "openstax/osbooks-$n" "openstax/$n" "trench/$n"; do
         [ -f "$d/Makefile" ] && { echo "$d"; return 0; }
     done
@@ -52,12 +52,12 @@ fi
 # self-contained), <book>.pdf, <book>.epub, <book>-html.zip. Trench: fixed file
 # names, renamed to the folder name, and the zip made here.
 collect() {
-    local dir=$1 co="$1/checkout/output"
+    local dir=$1 co="$1/checkout/output" site book ext
     case "$dir" in
         openstax/*)
             for site in "$co"/*/; do
                 [ -f "$site/index.html" ] || continue
-                local book; book=$(basename "$site")
+                book=$(basename "$site")
                 rm -rf "${OUT:?}/$book"
                 mkdir -p "$OUT/$book"
                 # Only the files the pages use: media/ holds the whole bundle's
@@ -70,7 +70,7 @@ collect() {
                 [ -f "$co/$book-html.zip" ] && cp "$co/$book-html.zip" "$OUT/$book-html.zip"
             done ;;
         trench/*)
-            local book; book=$(basename "$dir")
+            book=$(basename "$dir")
             rm -rf "${OUT:?}/$book"
             cp -rL "$co/html" "$OUT/$book"
             # The web edition's entry page is bookW.html; give the site an index.html.
