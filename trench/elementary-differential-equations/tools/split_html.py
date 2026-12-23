@@ -110,8 +110,8 @@ def split_pages(body: str) -> list[Page]:
         )
 
     for i, m in enumerate(chapters):
-        attrs: str = m.group(1)
-        id_m: re.Match[str] | None = ID_RE.search(attrs)
+        # group 1: the heading's attributes
+        id_m: re.Match[str] | None = ID_RE.search(m.group(1))
         pid: str = id_m.group(1) if id_m else f"chapter{i}"
         number: str
         title: str

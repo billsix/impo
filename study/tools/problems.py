@@ -80,12 +80,6 @@ def checkout_dir(book: str) -> str:
     return os.path.join(studytex.STUDY, "..", "openstax", BOOK_FOLDERS[book], "checkout")
 
 
-def section_order(book: str) -> list[tuple[str, dict[str, str]]]:
-    """The book's indexed sections, in numeric order (chapter openers included)."""
-    index: dict[str, dict[str, str]] = studytex.crossbook.book_index(BOOK_CODES[book])
-    return sorted(index.items(), key=lambda item: tuple(int(p) for p in item[0].split(".")))
-
-
 def parse_section(tex: str) -> list[Problem]:
     """Every exercise of one generated section file, with its context.
 
@@ -124,6 +118,14 @@ def parse_section(tex: str) -> list[Problem]:
 
 def sections(book: str) -> list[Section]:
     """Every indexed section of the book with its exercises (needs `make convert`)."""
+
+    def section_order() -> list[tuple[str, dict[str, str]]]:
+        """The book's indexed sections, in numeric order (chapter openers included)."""
+        return sorted(
+            studytex.crossbook.book_index(BOOK_CODES[book]).items(),
+            key=lambda item: tuple(int(p) for p in item[0].split(".")),
+        )
+
     directory: str = os.path.join(checkout_dir(book), "latex", "sections")
     if not os.path.isdir(directory):
         raise FileNotFoundError(
@@ -133,7 +135,7 @@ def sections(book: str) -> list[Section]:
     out: list[Section] = []
     number: str
     entry: dict[str, str]
-    for number, entry in section_order(book):
+    for number, entry in section_order():
         path: str = os.path.join(directory, "%s.tex" % entry["module"])
         if not entry["module"] or not os.path.exists(path):
             continue
