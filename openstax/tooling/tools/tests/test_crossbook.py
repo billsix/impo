@@ -37,13 +37,24 @@ def test_box_is_a_prerequisites_environment() -> None:
     module: str = crossbook.book_index("C1")["1.1"]["module"]
     box: str = crossbook.prerequisites_box(module)
     assert box.startswith("\\begin{prerequisites}")
-    assert "\\href{https://billsix.github.io/impo/college-algebra-2e/" in box
+    assert "/college-algebra-2e.pdf}{" in box
 
 
 def test_ia_reference_official_numbering() -> None:
     linked: str = crossbook.link_ia_references("(IA 8.2.1)")
     assert crossbook.book_index("IA")["8.2"]["title"] == "Simplify Radical Expressions"
-    assert crossbook.book_index("IA")["8.2"]["page"] in linked
+    assert "/intermediate-algebra-2e.pdf}{IA 8.2.1}" in linked
+
+
+def test_links_go_to_the_site_when_there_is_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(crossbook, "SITE_BASE", "https://example.org/books/")
+    page: str = crossbook.book_index("IA")["8.2"]["page"]
+    assert (
+        crossbook.section_url(("IA", "8.2"))
+        == "https://example.org/books/intermediate-algebra-2e/" + page
+    )
 
 
 def test_site_files_keeps_only_used_media(tmp_path: pathlib.Path) -> None:

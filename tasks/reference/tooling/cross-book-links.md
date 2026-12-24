@@ -17,13 +17,18 @@ are a different mechanism: `tasks/reference/tooling/cross-references.md`.
      (osbook-envs.sty; titled by xref.lua; styled with the other titled boxes in
      osbook-web.css) of "Review: <book> §x.y <title>" links. The OpenStax prose is not
      changed.
-- **Every link is absolute** on the published site, `SITE_BASE` =
-  `https://billsix.github.io/impo/` (`OSBOOK_SITE_BASE` overrides): the PDF and EPUB
-  keep it (there is no shared PDF to `\ref` into, and inter-EPUB links are unreliable),
-  and `entrypoint/html.sh` rewrites `href="<SITE_BASE>` to `href="../` in the web
-  edition, so on the site the links are relative and resolve between books
-  (`tasks/reference/openstax/publishing.md`). In a downloaded `<book>-html.zip` they
-  point at sibling directories that are not in the zip.
+- **Every link opens the other book's PDF on the GitHub Release**
+  (`.../releases/download/<tag>/<book>.pdf`), in all three editions (William Emerison Six
+  <billsix@gmail.com>, 2026-12-24; until then they went to a web site that was never
+  published, so none of them worked). The link's text names the section, since a PDF that
+  GitHub sends as a download cannot be opened at a page.
+  - **A release's books link the files of the same release:** `release.yml` sets
+    `OSBOOK_DOWNLOAD_BASE` to it, and each book folder's Makefile passes it to the
+    container. The "Download this book" box uses the same variable, so an old copy leads
+    to its own files. A local build links `releases/latest/download/`.
+  - **`OSBOOK_SITE_BASE=<url>/`** links the section's page on a site with the web
+    editions instead, and `entrypoint/html.sh` then makes those links relative. Set it
+    when building for `make publish-pages`.
 - **Page index, committed:** `crossbook/index/<book>.json` maps each **official**
   section number to `{module, page, title}`. A book folder's build container mounts only
   its own checkout, so the target book's `sitemap.json` is not available at convert

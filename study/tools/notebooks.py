@@ -5,7 +5,7 @@ For a book (problems.py lists the extractable ones) this writes, under
 `output/notebooks/<book>/`, one jupytext percent-format notebook per section
 (`<x.y>.py`, converted to `.ipynb` and executed by entrypoint/build-notebooks.sh):
 
-- a header naming the section, linking its page on the published site, and
+- a header naming the section, linking its book, and
   carrying the OpenStax attribution and the book's licence, which the notebook is
   under too (the problems are restated from the book);
 - per exercise, a markdown cell restating it (LaTeX turned into notebook Markdown

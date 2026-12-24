@@ -139,7 +139,7 @@ hardcodes a slug.
   with a reviewed "Prerequisites" box (`crossbook/prerequisites.txt`); targets resolve
   through the committed page index `crossbook/index/<book>.json` (written by
   `crossbook_index.py` from built sitemaps, OpenStax's own section numbers). Absolute
-  URLs on the published site; `html.sh` makes them relative. Read
+  links to the other book's PDF on the GitHub Release. Read
   `tasks/reference/tooling/cross-book-links.md` first. `BOOK_LICENCES` records each
   listed book's licence for `study/`, which builds without the books' checkouts; re-read
   it when a pin moves.

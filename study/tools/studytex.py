@@ -4,7 +4,7 @@ Every document uses the house class `osbook.cls` from openstax/tooling/latex/
 (found through TEXINPUTS, set by the study Makefile), so the study material has
 the same fonts and palette as the books. Book-section pointers ("PA 4.2") are
 resolved through the OpenStax cross-book index (crossbook.py), giving the
-section's title and its page on the published site.
+section's title and a link to its book.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def review_pointer(pointer: str) -> str:
     >>> review_pointer("CCSS G-CO.2-5")
     'CCSS G-CO.2-5'
     >>> review_pointer("PA 4.2")  # doctest: +ELLIPSIS
-    '\\\\href{https://billsix.github.io/impo/prealgebra-2e/...}{Prealgebra 2e \\\\S4.2} Multiply and Divide Fractions'
+    '\\\\href{https://...prealgebra-2e.pdf}{Prealgebra 2e \\\\S4.2} Multiply and Divide Fractions'
     """
     found: re.Match[str] | None = SECTION_POINTER.match(pointer)
     if found is None or found.group(1) not in crossbook.BOOKS:
