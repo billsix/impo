@@ -18,10 +18,10 @@ are a different mechanism: `tasks/reference/tooling/cross-references.md`.
      osbook-web.css) of "Review: <book> §x.y <title>" links. The OpenStax prose is not
      changed.
 - **Every link opens the other book's PDF on the GitHub Release**
-  (`.../releases/download/<tag>/<book>.pdf`), in all three editions (William Emerison Six
-  <billsix@gmail.com>, 2026-12-24; until then they went to a web site that was never
-  published, so none of them worked). The link's text names the section, since a PDF that
-  GitHub sends as a download cannot be opened at a page.
+  (`.../releases/download/<tag>/<book>.pdf`), in all three editions (William Emerison
+  Six <billsix@gmail.com>, 2026-12-24; until then they went to a web site that was never
+  published, so none of them worked). The link's text names the section, since a PDF
+  that GitHub sends as a download cannot be opened at a page.
   - **A release's books link the files of the same release:** `release.yml` sets
     `OSBOOK_DOWNLOAD_BASE` to it, and each book folder's Makefile passes it to the
     container. The "Download this book" box uses the same variable, so an old copy leads

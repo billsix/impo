@@ -26,8 +26,8 @@ repo).
   `https://github.com/billsix/impo/releases/download/<tag>/<book>.{pdf,epub}` and
   `<book>-html.zip`, and every page's left side-nav has a "Downloads" entry pointing at
   that box. The tag is the book's own release; a local build links
-  `releases/latest/download/`, the newest one. The base URL is `DEFAULT_DOWNLOAD_BASE` in
-  `openstax/tooling/tools/pandoc/build_nav.py` (`OSBOOK_DOWNLOAD_BASE` overrides it;
+  `releases/latest/download/`, the newest one. The base URL is `DEFAULT_DOWNLOAD_BASE`
+  in `openstax/tooling/tools/pandoc/build_nav.py` (`OSBOOK_DOWNLOAD_BASE` overrides it;
   empty disables the box). Trench's make4ht web edition has no download box (it does not
   use the osbook web template).
 

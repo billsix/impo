@@ -21,21 +21,22 @@ for each of 72 books, and working download links in the books.
 
 ## The first run (2026-12-24)
 
-https://github.com/billsix/impo/actions/runs/51499850932 published `v2026.12.23` with 213
-of 216 files. 45 of 46 folders built; **`elementary-differential-equations` failed** after
-1161 seconds.
+https://github.com/billsix/impo/actions/runs/51499850932 published `v2026.12.23` with
+213 of 216 files. 45 of 46 folders built; **`elementary-differential-equations` failed**
+after 1161 seconds.
 
-- **The line it printed is not the reason.** "0 errors occurred" is dnf's success message
-  from the image's first package step; `tools/build-books.sh` printed the first line with
-  "error" in it. It prints the end of the log now.
+- **The line it printed is not the reason.** "0 errors occurred" is dnf's success
+  message from the image's first package step; `tools/build-books.sh` printed the first
+  line with "error" in it. It prints the end of the log now.
 - **It is not a time limit:** 26 folders took longer and passed, up to 6444 seconds.
 - **The book builds here** from a fresh clone, and in an image built without the cache
   from that day's Fedora packages: the tools' checks, the PDF, the web edition and the
   EPUB.
-- **The reason is not known.** The job's log can be read only after logging in. The likely
-  one is a failed download while the image was built: each job fetches some 4,600
+- **The reason is not known.** The job's log can be read only after logging in. The
+  likely one is a failed download while the image was built: each job fetches some 4,600
   packages, and no other step of the book differs from here. `release.yml` now tries a
-  failed book once more, and puts the end of its log where it can be read without a login.
+  failed book once more, and puts the end of its log where it can be read without a
+  login.
 
 ## Plan
 

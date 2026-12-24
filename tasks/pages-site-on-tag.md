@@ -42,25 +42,28 @@ account, tell me my options." HTML only, "no pdf nor epub".
 `tools/build-site.py`, on the branch `pages-site-draft`, not for merging as it is. It
 makes the whole site from the `<book>-html.zip` files of every Release:
 `/impo/v2026.12.23/<book>/`, a picture store, an undated address that goes on to the
-newest copy, and a 404 page that offers a missing book's PDF. It has no workflow yet, and
-its output was not opened in a browser. A workflow should be triggered by `workflow_run`
-after `release`, because by default a tag may not deploy to the `github-pages`
-environment. The books must be built with `OSBOOK_SITE_BASE`, to have links to pages.
+newest copy, and a 404 page that offers a missing book's PDF. It has no workflow yet,
+and its output was not opened in a browser. A workflow should be triggered by
+`workflow_run` after `release`, because by default a tag may not deploy to the
+`github-pages` environment. The books must be built with `OSBOOK_SITE_BASE`, to have
+links to pages.
 
 ## Options
 
 1. **The seven mathematics books, in impo's own site.** Least work, but full after about
    three releases.
-2. **A repository and site for each book.** Every book fits: the largest is 512 MB, nearly
-   all pictures, so each has room for many releases. It costs 72 repositories, and
-   addresses such as `billsix.github.io/<repository>/v2026.12.23/`. Each can fetch its own
-   zip from impo's Release and publish itself, so no credential passes between them.
+2. **A repository and site for each book.** Every book fits: the largest is 512 MB,
+   nearly all pictures, so each has room for many releases. It costs 72 repositories,
+   and addresses such as `billsix.github.io/<repository>/v2026.12.23/`. Each can fetch
+   its own zip from impo's Release and publish itself, so no credential passes between
+   them.
 3. **Storage elsewhere**, such as Cloudflare R2: 10 GB a month free, then about 2 cents
-   per GB a month, no charge for traffic (developers.cloudflare.com, read 2026-12-24). One
-   address for all books; needs an account, and an upload credential in GitHub's secrets.
+   per GB a month, no charge for traffic (developers.cloudflare.com, read 2026-12-24).
+   One address for all books; needs an account, and an upload credential in GitHub's
+   secrets.
 
-Recommended: 2 if every book should be readable on the web, 1 if the mathematics books are
-enough for now.
+Recommended: 2 if every book should be readable on the web, 1 if the mathematics books
+are enough for now.
 
 ## Open questions
 
