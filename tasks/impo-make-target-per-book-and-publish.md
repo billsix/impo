@@ -11,6 +11,9 @@ on the open questions there.
 
 **Difficulty:** 5
 
+**The first tag push and its checks moved to `tasks/first-dated-release.md`
+(2026-12-24)**; the first Pages publish is what is left here.
+
 ## BLUF
 
 Make impo build its books the way modelviewprojection does: **one command**.
