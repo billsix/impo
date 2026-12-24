@@ -2,7 +2,7 @@
 
 **Status:** blocked
 
-**Blocked on:** the maintainer merging the correction and tagging again.
+**Blocked on:** the maintainer tagging again; the correction is on `master`.
 
 **Recheck:** `curl -s https://api.github.com/repos/billsix/impo/releases/latest` lists
 `elementary-differential-equations.pdf`.
@@ -15,9 +15,9 @@
 
 ## BLUF
 
-The release is prepared (`tasks/archive/impo/2026/12/24/first-dated-release.md`), and
-its first run on GitHub is under way. Done means a published Release with three files
-for each of 72 books, and working download links in the books.
+The first release (`tasks/archive/impo/2026/12/24/first-dated-release.md`) was published
+with one book missing, whose fault is corrected. Done means a published Release with
+three files for each of 72 books, and working download links in the books.
 
 ## The first run (2026-12-24)
 
@@ -50,19 +50,11 @@ after 1161 seconds.
    without a login. What only GitHub can show: disk space, time, and `gh` adding files
    to the draft. A failed book does not stop the others.
 3. Check the Release: 216 files, and one download link from a book's first page.
-4. After the correction is merged and pushed, tag again: a new date, or the same date
-   with `.1`.
+4. Tag again: a new date, or the same date with `.1`. The correction was merged and
+   pushed on 2026-12-24.
 
-## If it works
+## What follows from it
 
-The maintainer's request, 2026-12-24; none of these is a task yet:
-
-- **The shared rule**, "a documentation project that is published is versioned by date;
-  a project whose software version matters keeps semantic versions, its documents
-  included": in github.com/billsix/runClaudeInContainer
-  (`tasks/reference/versioning-and-changelogs.md`, and one line in its shared
-  `CLAUDE.md`), the copies in github.com/billsix/runCrushInContainer, and the personal
-  template in the maintainer's dotfiles repository.
-- **A task in github.com/billsix/programmingFromTheGroundUp** to release by date from
-  its next release on; its tags so far are `release-0-5` to `release-1-0` and `v0.0.1`.
-  `v2026...` is higher than `v0.0.1`, so GitHub's "latest" stays right.
+Versioning by date has its own tasks: github.com/billsix/runClaudeInContainer
+`tasks/date-versions-for-published-documents.md` (the shared rule) and
+github.com/billsix/programmingFromTheGroundUp `tasks/release-by-date.md`.
