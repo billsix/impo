@@ -19,8 +19,8 @@ corrects it.
 
 Both were found on 2026-12-24 while preparing the first release:
 
-1. **An old pin.** `fetch.sh` leaves an existing `checkout/` alone, even when it is not at
-   `PIN_SHA`. Physics was at an earlier commit, and three folders (contemporary
+1. **An old pin.** `fetch.sh` leaves an existing `checkout/` alone, even when it is not
+   at `PIN_SHA`. Physics was at an earlier commit, and three folders (contemporary
    mathematics, introduction to Python programming, writing guide) had files but no
    commit at all.
 2. **An exercise cache that is not committed.** Healthcare Foundations had 190 exercises
@@ -31,8 +31,8 @@ Both were found on 2026-12-24 while preparing the first release:
 1. In `tools/build-books.sh`, before a folder is built, compare
    `git -C checkout rev-parse HEAD` with the folder's `PIN_SHA`, and the names in
    `checkout/exercises/` with those in `exercises/`.
-2. Report a difference as a warning in the summary, not a failure: working on a newer pin
-   before committing it is a normal step of a sync.
+2. Report a difference as a warning in the summary, not a failure: working on a newer
+   pin before committing it is a normal step of a sync.
 
 ## Open questions
 
