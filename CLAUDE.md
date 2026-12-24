@@ -110,8 +110,9 @@ from the books:
     github.com/billsix/runClaudeInContainer) runs `checks.yml`'s `make type-check` and
     `make check-format-markdown` in freshly built images and skips `release.yml` by
     name; run it before asking to merge. **`make format-markdown`** rewraps every
-    tracked Markdown file to 88 columns (mdformat in the `openstax/tooling` image,
-    configured by the root `.mdformat.toml`); `check-format-markdown` is its CI form.
+    Markdown file, new ones too, to 88 columns (mdformat in the `openstax/tooling`
+    image, configured by the root `.mdformat.toml`); `check-format-markdown` is its CI
+    form.
   - **`publish-pages.sh`** (behind `make publish-pages`, run by the maintainer on the
     host) — stages the collected `output/<book>/` sites plus a landing page into
     `output/pages/` and pushes them with `ghp-import --no-history` to impo's `gh-pages`
