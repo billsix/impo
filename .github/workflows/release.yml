@@ -5,23 +5,31 @@
 # comes from `make list-books`, and each book is built by `make <book>` — the same
 # command you run locally, which writes output/<book>.pdf, output/<book>.epub and
 # output/<book>-html.zip (the zipped web edition).
-# Only the GitHub-specific parts live here: the per-book matrix, passing files
-# between jobs, and creating the Release.
+# Only the GitHub-specific parts live here: the per-book matrix and the Release.
 #
 # One job per book folder, so each gets its own 6-hour job limit and its own disk
-# (the TeX Live image plus one bundle's output), and they run in parallel.
+# (the TeX Live image plus one bundle's output), and they run in parallel. Each job
+# attaches its own files to a draft Release, which the last job publishes: all the
+# books together are too large to collect on one runner's disk. Until then,
+# releases/latest/download/... still serves the previous Release.
 # A Release asset must be < 2 GiB; the largest book file (biology-2e.epub) is
 # ~400 MB. The browsable HTML site is not deployed here: `make publish-pages`
 # (run by hand on the host) pushes it to the gh-pages branch; each book's first
 # page links the assets this workflow attaches (releases/latest/download/...).
 #
-# Cut a release:  git tag v2026.11.0 && git push github v2026.11.0
+# The tag is the day it is made, vYYYY.MM.DD, zeros kept; a second release on one
+# day adds .1.
+#
+# Cut a release:  git tag v2026.12.24 && git push github v2026.12.24
 name: release
 
 on:
   push:
     tags:
       - 'v*'
+
+env:
+  TAG: ${{ github.ref_name }}
 
 jobs:
   list:
@@ -33,15 +41,35 @@ jobs:
       - id: books
         run: echo "books=$(make -s list-books | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
-  book:
-    needs: list
+  # Re-running the workflow finds the Release it made before.
+  draft:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write         # create the Release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          gh release view "$TAG" ||
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" \
+              --notes-file .github/release-notes.md
+
+  book:
+    needs: [list, draft]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write         # attach this book's files to the Release
     strategy:
       fail-fast: false        # one broken book must not cancel the others
       matrix:
         book: ${{ fromJSON(needs.list.outputs.books) }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # The runner image ships ~30 GB of SDKs this build never uses; the Fedora +
       # TeX Live image and a bundle's output need the room.
@@ -57,35 +85,27 @@ jobs:
         if: failure()
         run: tail -100 output/logs/*.log
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: book-${{ matrix.book }}
-          path: |
-            output/*.pdf
-            output/*.epub
-            output/*-html.zip
-          if-no-files-found: error
-          retention-days: 1   # only a handoff to the release job; the Release keeps the files
+      # A folder that made no PDF, EPUB or zip fails here (failglob).
+      - name: Attach the files to the draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s failglob
+          ls -la output/*.pdf output/*.epub output/*-html.zip
+          gh release upload "$TAG" --clobber output/*.pdf output/*.epub output/*-html.zip
 
   # Runs even when some books failed, so the Release carries every book that
   # built; a failed book shows as a red matrix job in the run. Skipped only if
-  # the run was cancelled or the book list itself could not be produced.
-  release:
-    needs: [list, book]
-    if: ${{ !cancelled() && needs.list.result == 'success' }}
+  # the run was cancelled or the draft or the book list could not be made.
+  publish:
+    needs: [list, draft, book]
+    if: ${{ !cancelled() && needs.list.result == 'success' && needs.draft.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write         # create the Release and upload its assets
+      contents: write         # publish the Release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: book-*
-          path: dist
-          merge-multiple: true
-      - run: ls -la dist
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.pdf
-            dist/*.epub
-            dist/*-html.zip
+      - run: gh release edit "$TAG" --draft=false --latest
+      - run: gh release view "$TAG" --json assets --jq '.assets[] | "\(.size)\t\(.name)"'

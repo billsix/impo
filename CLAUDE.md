@@ -104,9 +104,11 @@ from the books:
     media its pages use copied in, `<book>.pdf`, `<book>.epub`, `<book>-html.zip`).
     Non-fatal per folder, exit 1 if any failed. `.github/workflows/release.yml` runs
     `make <book>` per folder on a `v*` tag push and attaches the PDFs/EPUBs/HTML zips to
-    a GitHub Release. **`make ci-local`** (local only; `tools/ci_local.py`, vendored
-    from github.com/billsix/runClaudeInContainer) runs `checks.yml`'s `make type-check`
-    and `make check-format-markdown` in freshly built images and skips `release.yml` by
+    a GitHub Release. Tags are dates, `vYYYY.MM.DD` with zeros kept; known gaps go in
+    `.github/release-notes.md` (`tasks/reference/openstax/publishing.md`).
+    **`make ci-local`** (local only; `tools/ci_local.py`, vendored from
+    github.com/billsix/runClaudeInContainer) runs `checks.yml`'s `make type-check` and
+    `make check-format-markdown` in freshly built images and skips `release.yml` by
     name; run it before asking to merge. **`make format-markdown`** rewraps every
     tracked Markdown file to 88 columns (mdformat in the `openstax/tooling` image,
     configured by the root `.mdformat.toml`); `check-format-markdown` is its CI form.

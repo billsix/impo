@@ -15,8 +15,14 @@ repo).
   site for all books, so a link between books is the relative path
   `../<other-book>/<page>.html` (`tasks/reference/tooling/cross-book-links.md`).
 - **Downloads:** GitHub Release assets, attached by `.github/workflows/release.yml` on a
-  `v*` tag push: `<book>.pdf`, `<book>.epub` and `<book>-html.zip` (the web edition,
-  zipped). Each book's first page (`index.html`) has a "Download this book" box linking
+  `v*` tag push. **The tag is the day it is made, `vYYYY.MM.DD` with zeros kept**
+  (`v2026.12.24`; a second one that day adds `.1`), since what a reader wants to know of
+  a book is how recent it is (William Emerison Six <billsix@gmail.com>, 2026-12-24).
+  Each book's job attaches its files to a draft Release, and the last job publishes it:
+  the books together do not fit on one runner's disk. `.github/release-notes.md` is the
+  text of the Release and lists the known gaps; keep it current. The files:
+  `<book>.pdf`, `<book>.epub` and `<book>-html.zip` (the web edition, zipped). Each
+  book's first page (`index.html`) has a "Download this book" box linking
   `https://github.com/billsix/impo/releases/latest/download/<book>.{pdf,epub}` and
   `<book>-html.zip`, and every page's left side-nav has a "Downloads" entry pointing at
   that box. `releases/latest/download/` always resolves to the newest release, so the
