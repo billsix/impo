@@ -23,10 +23,18 @@ make anatomy-physiology      # [HOST] one book folder (names: make list-books)
   failing book doesn't stop the others; the exit status reports it.
 - First run fetches each book's pinned content (network) and builds the TeX Live image
   (large, slow once).
-- **Release downloads:** pushing a tag named for the day, `vYYYY.MM.DD` with zeros kept
-  (`git tag v2026.12.24 && git push github v2026.12.24`; a second one that day adds
-  `.1`), runs `.github/workflows/release.yml`, which builds every book and attaches the
-  PDFs, EPUBs and HTML zips to a GitHub Release. Each book's first page links them.
+
+## Release every book (GitHub Releases)
+
+```sh
+git push github master                                                  # [HOST] the commit to release
+tag=v$(date +%Y.%m.%d); git tag "$tag" && git push github "$tag"        # [HOST] starts the release
+```
+
+- The tag is the day, `vYYYY.MM.DD` with zeros kept; a second one that day adds `.1`. It
+  runs `.github/workflows/release.yml`, which builds every book and attaches the PDFs,
+  EPUBs and HTML zips to a GitHub Release. Each book's first page links them.
+- Known gaps are named in `.github/release-notes.md`, the text of the Release.
 
 ## Publish the web editions (GitHub Pages, billsix.github.io/impo/)
 

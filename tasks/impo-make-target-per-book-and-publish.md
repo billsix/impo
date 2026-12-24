@@ -1,11 +1,10 @@
 # One `make` call per book (and for all books), release downloads on tag push, manual Pages publish
 
 **Status:** implemented and locally verified 2026-11-07 (branch
-`per-book-make-and-release`); waiting on the maintainer's first tag push to exercise
-`release.yml` on GitHub. `make publish-pages` was written 2026-11-21 (see Decisions 2)
-but has never been run; the maintainer plans the first publish for 2026-12-14, and the
-proposal to run it in the toolchain container is in "First Pages publish" below, waiting
-on the open questions there.
+`per-book-make-and-release`). `make publish-pages` was written 2026-11-21 (see Decisions
+2\) but has never been run; the maintainer plans the first publish for 2026-12-14, and
+the proposal to run it in the toolchain container is in "First Pages publish" below,
+waiting on the open questions there.
 
 **Priority:** 4
 
@@ -219,8 +218,8 @@ it can damage the user site `billsix.github.io`, and whether the publish, includ
 5. GitHub, impo → Settings → Pages → "Deploy from a branch" → `gh-pages` / root
    (required, once).
 6. Push a `v*` tag (optional for the site): the download links resolve once a release
-   exists. A tag starts `release.yml`, which builds all 45 folders on Actions and has
-   not yet run on GitHub.
+   exists. The first tag, `v2026.12.23`, was pushed on 2026-12-23
+   (`tasks/check-the-first-release-on-github.md`).
 
 ### Proposal: run the publish in the toolchain container
 
