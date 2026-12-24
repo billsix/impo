@@ -98,7 +98,9 @@ for dir in "${folders[@]}"; do
         echo "PASS  $name  ($(( $(date +%s) - start ))s)"
     else
         echo "FAIL  $name  ($(( $(date +%s) - start ))s; log: ${log#"$ROOT"/})"
-        grep -m1 -iE 'error|fatal|No such file' "$log" | sed 's/^/      /'
+        # The end of the log: the step that failed is the last one. (The first line
+        # with "error" in it is dnf's "0 errors occurred", in every log.)
+        tail -n 15 "$log" | sed 's/^/      /'
         status=1
     fi
 done

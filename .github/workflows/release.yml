@@ -30,6 +30,9 @@ on:
 
 env:
   TAG: ${{ github.ref_name }}
+  # What the books link to: the files of this same release, so that an old copy of a
+  # book keeps leading to the books it was made with.
+  OSBOOK_DOWNLOAD_BASE: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.ref_name }}
 
 jobs:
   list:
@@ -78,12 +81,21 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
+      # Once more if it fails: the image takes some 4,600 packages from Fedora's
+      # mirrors, and podman keeps the layers that were finished.
       - name: Build ${{ matrix.book }}
-        run: make ${{ matrix.book }}
+        run: make "$BOOK" || { cp -r output/logs first-try; sleep 60; make "$BOOK"; }
+        env:
+          BOOK: ${{ matrix.book }}
 
+      # The annotation (::error) can be read without logging in to GitHub, which the
+      # job's log cannot. %0A is a line break in it, and %25 a percent sign.
       - name: Show the build log on failure
         if: failure()
-        run: tail -100 output/logs/*.log
+        run: |
+          tail -n 100 first-try/*.log output/logs/*.log
+          echo "::error title=The end of the build log::$(tail -n 25 output/logs/*.log |
+            cut -c1-300 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
 
       # A folder that made no PDF, EPUB or zip fails here (failglob).
       - name: Attach the files to the draft Release
