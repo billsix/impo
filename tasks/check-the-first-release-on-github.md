@@ -2,7 +2,9 @@
 
 **Status:** blocked
 
-**Blocked on:** the maintainer pushing the first `vYYYY.MM.DD` tag.
+**Blocked on:** the release run for `v2026.12.23`, the first tag, which the maintainer
+pushed on 2026-12-23 (https://github.com/billsix/impo/actions/runs/51499850932). The
+draft Release was made; the books were building when this was written.
 
 **Recheck:** `curl -s https://api.github.com/repos/billsix/impo/releases/latest` names a
 `v20…` tag.
@@ -15,14 +17,13 @@
 
 ## BLUF
 
-The release is prepared (`tasks/archive/impo/2026/12/24/first-dated-release.md`), but
-`release.yml` has never run on GitHub. Done means a published Release with three files
+The release is prepared (`tasks/archive/impo/2026/12/24/first-dated-release.md`), and
+its first run on GitHub is under way. Done means a published Release with three files
 for each of 72 books, and working download links in the books.
 
 ## Plan
 
-1. `[HOST]`, the maintainer, with the branch merged and `master` pushed:
-   `git tag vYYYY.MM.DD && git push github vYYYY.MM.DD`, the day being that day.
+1. Done 2026-12-23: the tag. `README.md`, "Release every book", has the commands.
 2. Look at the run: https://api.github.com/repos/billsix/impo/actions/runs is readable
    without a login. What only GitHub can show: disk space, time, and `gh` adding files
    to the draft. A failed book does not stop the others.
