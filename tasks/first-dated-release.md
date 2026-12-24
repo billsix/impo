@@ -1,6 +1,6 @@
 # Cut impo's first release: every book, on a tag named for its date
 
-**Status:** proposed — needs answers to the open questions
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-24)
 
 **Priority:** 2
 
@@ -90,12 +90,11 @@ yet:
   its next release on; its tags so far are `release-0-5` to `release-1-0` and `v0.0.1`.
   `v2026...` is higher than `v0.0.1`, so GitHub's "latest" stays right.
 
-## Open questions
+## Decided (William Emerison Six <billsix@gmail.com>, 2026-12-24)
 
-1. Is `vYYYY.MM.DD` with zeros kept (`v2027.01.05`) the format? The agent recommends
-   yes.
-2. Should the first tag wait for a local `make books` that builds all 46 folders? The
-   agent recommends yes: it takes many hours of machine time and none of the
-   maintainer's, and finds broken books before the first public release does.
-3. Should a book with a known gap still be in the release? The agent recommends yes,
-   with the gap named in the release's notes.
+1. The format is `vYYYY.MM.DD`, zeros kept.
+2. The agent builds all 46 folders with `make books` before the first tag, "to see where
+   there may be issues".
+3. A book with a known gap is still in the release, the gap named in its notes.
+
+The maintainer tags and pushes when the agent says that it is ready.
