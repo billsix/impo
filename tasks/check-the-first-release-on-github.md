@@ -2,7 +2,7 @@
 
 **Status:** blocked
 
-**Blocked on:** the maintainer re-running the failed job, below.
+**Blocked on:** the maintainer merging the correction and tagging again.
 
 **Recheck:** `curl -s https://api.github.com/repos/billsix/impo/releases/latest` lists
 `elementary-differential-equations.pdf`.
@@ -25,18 +25,23 @@ https://github.com/billsix/impo/actions/runs/51499850932 published `v2026.12.23`
 213 of 216 files. 45 of 46 folders built; **`elementary-differential-equations` failed**
 after 1161 seconds.
 
-- **The line it printed is not the reason.** "0 errors occurred" is dnf's success
-  message from the image's first package step; `tools/build-books.sh` printed the first
-  line with "error" in it. It prints the end of the log now.
-- **It is not a time limit:** 26 folders took longer and passed, up to 6444 seconds.
-- **The book builds here** from a fresh clone, and in an image built without the cache
-  from that day's Fedora packages: the tools' checks, the PDF, the web edition and the
-  EPUB.
-- **The reason is not known.** The job's log can be read only after logging in. The
-  likely one is a failed download while the image was built: each job fetches some 4,600
-  packages, and no other step of the book differs from here. `release.yml` now tries a
-  failed book once more, and puts the end of its log where it can be read without a
-  login.
+- **The cause:** GitHub's `ubuntu-latest` is Ubuntu 26.04 now, whose AppArmor has a
+  profile for `/usr/bin/gs` (`/etc/apparmor.d/gs`). It applies by the program's path,
+  inside containers too, and lets Ghostscript use documents only under `/home`, `/mnt`,
+  `/media` and `/tmp`. The book is mounted at `/book`, so all 206 figures failed. It is
+  the only book that runs Ghostscript. Fedora has no AppArmor, so it built here.
+- **Found from** the end of the job's log, which the maintainer sent on 2026-12-24. The
+  script had thrown Ghostscript's own message away.
+- **Reproduced** in a virtual machine with Ubuntu 26.04 and podman 5.7 without root: the
+  scripts from before convert 0 of 3 figures, the corrected ones 3 of 3.
+- **The correction:** `eps2pdf.sh` and `eps2png.sh` (in
+  `trench/elementary-differential-equations/tools/`) give Ghostscript files under `/tmp`
+  only, and print the reason for the first failure. The PNG step would have failed next.
+- **Re-running the failed job does not help**: it builds the tag's own commit, which has
+  the fault. The second try that `release.yml` now makes is for failed downloads.
+- **Not a time limit:** 26 folders took longer than its 1161 seconds and passed, up to
+  6444 seconds. The "0 errors occurred" it printed was dnf's success message;
+  `tools/build-books.sh` prints the end of the log now.
 
 ## Plan
 
@@ -45,7 +50,8 @@ after 1161 seconds.
    without a login. What only GitHub can show: disk space, time, and `gh` adding files
    to the draft. A failed book does not stop the others.
 3. Check the Release: 216 files, and one download link from a book's first page.
-4. After a correction, tag again with `.1`.
+4. After the correction is merged and pushed, tag again: a new date, or the same date
+   with `.1`.
 
 ## If it works
 
