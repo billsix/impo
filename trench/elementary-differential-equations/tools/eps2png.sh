@@ -3,6 +3,7 @@
 # HTML/EPUB web edition -- tex4ht and pandoc embed PNG in HTML, not PDF/EPS.
 # Uses ghostscript (poppler's pdftoppm/pdftocairo are not in the build image);
 # preserves the pdfcrop crop and rasterizes at <DPI> with antialiasing. Idempotent.
+# Ghostscript works on copies under /tmp, for the reason given in eps2pdf.sh.
 #
 # Args are paths/number (relative to cwd), never container-absolute. In-container:
 #   cd /book && bash <this> EPS-pdf EPS-png 120
@@ -15,6 +16,8 @@ DPI="${3:-120}"
 mkdir -p "$OUT"
 
 # Convert every figure (report all failures) but still exit nonzero if any failed.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 status=0
 converted=0
 skipped=0
@@ -26,11 +29,16 @@ for pdf in "$SRC"/*.pdf; do
         skipped=$((skipped + 1))
         continue
     fi
-    if gs -sDEVICE=png16m -r"$DPI" -dQUIET -dNOPAUSE -dBATCH \
-          -dGraphicsAlphaBits=4 -dTextAlphaBits=4 -o "$png" "$pdf" 2>/dev/null; then
+    if { cp "$pdf" "$work/figure.pdf" \
+         && gs -sDEVICE=png16m -r"$DPI" -dQUIET -dNOPAUSE -dBATCH \
+              -dGraphicsAlphaBits=4 -dTextAlphaBits=4 \
+              -o "$work/figure.png" "$work/figure.pdf" \
+         && mv "$work/figure.png" "$png"; } >"$work/log" 2>&1; then
         converted=$((converted + 1))
     else
         echo "eps2png: FAILED $pdf" >&2
+        # Why, for the first one: when all fail, they fail alike.
+        [ "$status" -ne 0 ] || tail -n 20 "$work/log" >&2
         status=1
     fi
 done

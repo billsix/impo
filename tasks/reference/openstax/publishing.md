@@ -11,9 +11,9 @@ repo).
 - **Site:** the `gh-pages` branch of impo, served by GitHub Pages at
   `https://billsix.github.io/impo/<book>/` (one directory per collection slug, e.g.
   `prealgebra-2e/`, `calculus-volume-1/`, `elementary-differential-equations/`), with a
-  landing page at `https://billsix.github.io/impo/` listing every published book. One
-  site for all books, so a link between books is the relative path
-  `../<other-book>/<page>.html` (`tasks/reference/tooling/cross-book-links.md`).
+  landing page at `https://billsix.github.io/impo/` listing every published book. **It
+  has not been published** (`tasks/pages-site-on-tag.md`), so links between books open
+  PDFs on the Release (`tasks/reference/tooling/cross-book-links.md`).
 - **Downloads:** GitHub Release assets, attached by `.github/workflows/release.yml` on a
   `v*` tag push. **The tag is the day it is made, `vYYYY.MM.DD` with zeros kept**
   (`v2026.12.24`; a second one that day adds `.1`), since what a reader wants to know of
@@ -23,11 +23,11 @@ repo).
   text of the Release and lists the known gaps; keep it current. The files:
   `<book>.pdf`, `<book>.epub` and `<book>-html.zip` (the web edition, zipped). Each
   book's first page (`index.html`) has a "Download this book" box linking
-  `https://github.com/billsix/impo/releases/latest/download/<book>.{pdf,epub}` and
+  `https://github.com/billsix/impo/releases/download/<tag>/<book>.{pdf,epub}` and
   `<book>-html.zip`, and every page's left side-nav has a "Downloads" entry pointing at
-  that box. `releases/latest/download/` always resolves to the newest release, so the
-  links never change. The base URL is `DEFAULT_DOWNLOAD_BASE` in
-  `openstax/tooling/tools/pandoc/build_nav.py` (`OSBOOK_DOWNLOAD_BASE` overrides it;
+  that box. The tag is the book's own release; a local build links
+  `releases/latest/download/`, the newest one. The base URL is `DEFAULT_DOWNLOAD_BASE`
+  in `openstax/tooling/tools/pandoc/build_nav.py` (`OSBOOK_DOWNLOAD_BASE` overrides it;
   empty disables the box). Trench's make4ht web edition has no download box (it does not
   use the osbook web template).
 

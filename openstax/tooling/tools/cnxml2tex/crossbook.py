@@ -13,12 +13,13 @@ the PDF, the EPUB and the HTML web edition all carry them:
    `prerequisites_box` renders them as a `prerequisites` box of
    "Review: <book> §x.y" links at the top of the section.
 
-Every link is an absolute URL on the published site (SITE_BASE, the gh-pages
-site of impo, one directory per book). The HTML build (entrypoint/html.sh)
-rewrites the site prefix to `../`, so on the site the links are relative and
-resolve between books; the PDF and EPUB keep the absolute URL. Section numbers
-are resolved to pages through the committed `crossbook/index/<book>.json`
-(written by crossbook_index.py from each book's built sitemap).
+Every link opens the other book's PDF, attached to impo's GitHub Release
+(DOWNLOAD_BASE); a build for a release links the files of that same release. If
+OSBOOK_SITE_BASE names a site that holds the web editions, one directory per book,
+the links go to the section's page there instead, and the HTML build
+(entrypoint/html.sh) makes them relative. Sections are looked up in the committed
+`crossbook/index/<book>.json` (written by crossbook_index.py from each book's
+built sitemap).
 
 `python3 crossbook.py --check` validates the data and prints the review list.
 """
@@ -41,8 +42,13 @@ Entry: TypeAlias = tuple[SectionRef, list[SectionRef]]
 
 HERE: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crossbook")
 
-# Where the books are published (`make publish-pages`); OSBOOK_SITE_BASE overrides.
-SITE_BASE: str = os.environ.get("OSBOOK_SITE_BASE", "https://billsix.github.io/impo/")
+# Where a site with the web editions is, ending in "/"; empty: there is none.
+SITE_BASE: str = os.environ.get("OSBOOK_SITE_BASE", "")
+# Where the PDFs are, as <book>.pdf; tools/pandoc/build_nav.py uses the same variable.
+DOWNLOAD_BASE: str = (
+    os.environ.get("OSBOOK_DOWNLOAD_BASE")
+    or "https://github.com/billsix/impo/releases/latest/download"
+)
 
 # Book code -> (published directory = collection slug, display title).
 BOOKS: dict[str, tuple[str, str]] = {
@@ -119,15 +125,23 @@ def book_index(code: str) -> dict[str, dict[str, str]]:
 
 
 def section_url(ref: SectionRef) -> str:
-    """The published URL of a section's page.
+    """Where a link to a section leads: its book's PDF, or its page on the site.
 
-    >>> section_url(("IA", "8.2"))
-    'https://billsix.github.io/impo/intermediate-algebra-2e/060-mod-m81445.html'
+    A section that is not in the index is an error (KeyError) in both cases.
+
+    >>> section_url(("IA", "8.2")).rpartition("/")[2]
+    'intermediate-algebra-2e.pdf'
     """
     code: str
     number: str
     code, number = ref
-    return "%s%s/%s" % (SITE_BASE, BOOKS[code][0], book_index(code)[number]["page"])
+    book: str = BOOKS[code][0]
+    page: str = book_index(code)[number]["page"]
+    return (
+        "%s%s/%s" % (SITE_BASE, book, page)
+        if SITE_BASE
+        else "%s/%s.pdf" % (DOWNLOAD_BASE, book)
+    )
 
 
 def parse_prerequisites(text: str) -> list[Entry]:
@@ -208,7 +222,7 @@ def link_ia_references(tex: str) -> str:
     """Turn each "(IA x.y.z)" whose section is indexed into an `\\href`.
 
     >>> link_ia_references("Graph a parabola (IA 11.2.1)")  # doctest: +ELLIPSIS
-    'Graph a parabola (\\\\href{https://billsix.github.io/impo/intermediate-algebra-2e/...}{IA 11.2.1})'
+    'Graph a parabola (\\\\href{https://...intermediate-algebra-2e.pdf}{IA 11.2.1})'
     >>> link_ia_references("(IA 99.9)")
     '(IA 99.9)'
     """

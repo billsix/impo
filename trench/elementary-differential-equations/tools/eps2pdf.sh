@@ -11,7 +11,11 @@
 # removes it so \centering actually centers the drawing.
 #
 # Needs epstopdf + pdfcrop + ghostscript (TeX Live), so it runs inside the build
-# container. Paths are arguments (relative to cwd) -- never container-absolute.
+# container. Ghostscript touches files only in a directory under /tmp: Ubuntu 26.04,
+# which GitHub's runners use, has an AppArmor profile for /usr/bin/gs that applies
+# inside containers too, and refuses it /book.
+#
+# Paths are arguments (relative to cwd) -- never container-absolute.
 #   In-container:  cd /book && bash <this> EPS EPS-pdf
 set -e
 SRC="${1:-EPS}"
@@ -22,6 +26,8 @@ mkdir -p "$OUT"
 
 # Per the multi-step-failure rule: convert EVERY figure (report all failures) but
 # still exit nonzero if any failed -- do NOT let one bad EPS abort the batch.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 status=0
 converted=0
 skipped=0
@@ -33,14 +39,14 @@ for eps in "$SRC"/*.eps; do
         skipped=$((skipped + 1))
         continue
     fi
-    tmp="$OUT/$base.tmp.pdf"
-    if epstopdf --outfile="$tmp" "$eps" 2>/dev/null \
-       && pdfcrop --margins 2 "$tmp" "$pdf" >/dev/null 2>&1; then
-        rm -f "$tmp"
+    if { epstopdf --outfile="$work/whole.pdf" "$eps" \
+         && (cd "$work" && pdfcrop --margins 2 whole.pdf cropped.pdf) \
+         && mv "$work/cropped.pdf" "$pdf"; } >"$work/log" 2>&1; then
         converted=$((converted + 1))
     else
-        rm -f "$tmp"
         echo "eps2pdf: FAILED $eps" >&2
+        # Why, for the first one: when all fail, they fail alike.
+        [ "$status" -ne 0 ] || tail -n 20 "$work/log" >&2
         status=1
     fi
 done

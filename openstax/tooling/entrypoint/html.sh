@@ -80,11 +80,12 @@ for slug in $(cd "$ROOT/collections" && ls *.collection.xml | sed 's/\.collectio
         find "$outdir" -name '*:*' | head -5 >&2
         exit 1
     fi
-    # Cross-book links (tools/cnxml2tex/crossbook.py) are absolute URLs on the
-    # published site; on the site itself make them relative (../<book>/<page>),
-    # so they resolve between books wherever the site is served.
-    site_base="${OSBOOK_SITE_BASE:-https://billsix.github.io/impo/}"
-    sed -i "s#href=\"${site_base}#href=\"../#g" "$outdir"/*.html
+    # Cross-book links (tools/cnxml2tex/crossbook.py) open the other book's PDF.
+    # In a build for a site (OSBOOK_SITE_BASE) they are that site's URLs: make them
+    # relative (../<book>/<page>), so they work wherever the site is served.
+    if [ -n "${OSBOOK_SITE_BASE:-}" ]; then
+        sed -i "s#href=\"${OSBOOK_SITE_BASE}#href=\"../#g" "$outdir"/*.html
+    fi
     # pandoc COPIED media/ + exercises/ in to be self-contained; swap those for
     # symlinks to the repo dirs (identical files) to avoid ~100 MB of duplication.
     for res in media exercises; do

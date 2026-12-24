@@ -81,6 +81,10 @@ and both must stay:
    **`pdfcrop --margins 2`** after `epstopdf` to trim each PDF to its true ink bounds,
    so `\centering` actually centers the drawing.
 
+**Ghostscript may only touch files under `/tmp`** (`eps2pdf.sh`, `eps2png.sh`): Ubuntu
+26.04, which GitHub's runners use, has an AppArmor profile for `/usr/bin/gs` that
+applies inside containers and refuses it `/book`. Nothing shows this on Fedora.
+
 Verified visually (Figure 1.1, logistic-equation plot: sits under its caption and fills
 the column).
 

@@ -53,7 +53,9 @@ FILES_TO_MOUNT = \
 # ../../tasks/archive/impo/2026/09/19/openstax-about-this-edition-colophon.md.
 IMPO_COMMIT ?= $(shell git rev-parse HEAD 2>/dev/null)
 IMPO_BUILD_DATE ?= $(shell date +%Y-%m-%d)
-IMPO_PROVENANCE = -e IMPO_COMMIT="$(IMPO_COMMIT)" -e IMPO_BUILD_DATE="$(IMPO_BUILD_DATE)"
+IMPO_PROVENANCE = -e IMPO_COMMIT="$(IMPO_COMMIT)" -e IMPO_BUILD_DATE="$(IMPO_BUILD_DATE)" \
+	$(if $(OSBOOK_DOWNLOAD_BASE),-e OSBOOK_DOWNLOAD_BASE="$(OSBOOK_DOWNLOAD_BASE)") \
+	$(if $(OSBOOK_SITE_BASE),-e OSBOOK_SITE_BASE="$(OSBOOK_SITE_BASE)")
 
 RUN = $(CONTAINER_CMD) run --rm $(PODMAN_RUN_FLAGS) $(IMPO_PROVENANCE) $(FILES_TO_MOUNT) \
 	--entrypoint /bin/bash $(CONTAINER_NAME)
