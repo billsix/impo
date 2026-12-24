@@ -39,8 +39,8 @@ account, tell me my options." HTML only, "no pdf nor epub".
 
 ## The draft
 
-`tools/build-site.py`, on the branch `pages-site-draft`, not for merging as it is. It
-makes the whole site from the `<book>-html.zip` files of every Release:
+An unfinished `tools/build-site.py`, removed on 2026-12-24 because nothing ran it. It is
+in the history: `git show 33a625d7:tools/build-site.py`. It makes the whole site from the `<book>-html.zip` files of every Release:
 `/impo/v2026.12.23/<book>/`, a picture store, an undated address that goes on to the
 newest copy, and a 404 page that offers a missing book's PDF. It has no workflow yet,
 and its output was not opened in a browser. A workflow should be triggered by
