@@ -1,7 +1,7 @@
 # A GitHub Pages site with a dated, permanent copy of each release
 
 **Status:** parked 2026-12-24 by the maintainer, in favour of links to the Release's
-PDFs (`tasks/cross-book-links-to-release-pdfs.md`)
+PDFs (`tasks/archive/impo/2026/12/24/cross-book-links-to-release-pdfs.md`)
 
 **Priority:** 8
 
