@@ -11,8 +11,9 @@ on the open questions there.
 
 **Difficulty:** 5
 
-**The first tag push and its checks moved to `tasks/first-dated-release.md`
-(2026-12-24)**; the first Pages publish is what is left here.
+**The first tag push and its checks moved to
+`tasks/check-the-first-release-on-github.md` (2026-12-24)**; the first Pages publish is
+what is left here.
 
 ## BLUF
 
