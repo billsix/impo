@@ -40,13 +40,13 @@ account, tell me my options." HTML only, "no pdf nor epub".
 ## The draft
 
 An unfinished `tools/build-site.py`, removed on 2026-12-24 because nothing ran it. It is
-in the history: `git show 33a625d7:tools/build-site.py`. It makes the whole site from the `<book>-html.zip` files of every Release:
-`/impo/v2026.12.23/<book>/`, a picture store, an undated address that goes on to the
-newest copy, and a 404 page that offers a missing book's PDF. It has no workflow yet,
-and its output was not opened in a browser. A workflow should be triggered by
-`workflow_run` after `release`, because by default a tag may not deploy to the
-`github-pages` environment. The books must be built with `OSBOOK_SITE_BASE`, to have
-links to pages.
+in the history: `git show 33a625d7:tools/build-site.py`. It makes the whole site from
+the `<book>-html.zip` files of every Release: `/impo/v2026.12.23/<book>/`, a picture
+store, an undated address that goes on to the newest copy, and a 404 page that offers a
+missing book's PDF. It has no workflow yet, and its output was not opened in a browser.
+A workflow should be triggered by `workflow_run` after `release`, because by default a
+tag may not deploy to the `github-pages` environment. The books must be built with
+`OSBOOK_SITE_BASE`, to have links to pages.
 
 ## Options
 
