@@ -40,8 +40,8 @@ first build.
   `osbooks-college-algebra-bundle/`, `osbooks-prealgebra-bundle/`,
   `osbooks-calculus-bundle/` are genuine 0-os-embed (confirmed in both schemes) → no
   caches, except prealgebra-bundle's fourth book, `healthcare-foundations` (added
-  upstream at the 2026-11 pin), which embeds 190 exercises and has no cache yet
-  (`tasks/openstax-healthcare-foundations-exercise-cache.md`, 2026-12-11).
+  upstream at the 2026-11 pin), which has a **committed exercise cache** (190 JSON + 5
+  images) with `COPYRIGHT` (2026-12-24).
 - `osbooks-introduction-python-programming/` — **has committed exercises cache** (613
   questions, no images; convert → `introduction-python-programming.tex`, 115 modules).
 - `osbooks-algebra-1/` — **committed exercise cache** (932 JSON + 288 images) with
