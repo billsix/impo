@@ -35,7 +35,8 @@ Four collections, each built as PDF, EPUB and HTML: `prealgebra-2e` (75 modules)
 `elementary-algebra-2e` (82), `intermediate-algebra-2e` (83) and
 `healthcare-foundations` (30). Healthcare Foundations is new at the 2026-11 pin; the
 maintainer decided on 2026-11-26 to keep it, built and published with the other three.
-`study/` is generated from `prealgebra-2e` only.
+It is the only one of the four with embedded practice exercises, 190 of them, all in the
+committed `exercises/` cache. `study/` is generated from `prealgebra-2e` only.
 
 ## This book (from the survey; build-time facts pending)
 

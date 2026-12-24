@@ -8,5 +8,6 @@ book is under the licence printed on its licence page: CC BY-NC-SA 4.0 for most,
 
 Known gaps:
 
-- `healthcare-foundations`: its 190 practice exercises are not included. Each one says
-  "Practice exercise available in the online edition."
+- `biology-ap-courses-2e`: 13 of its 2,350 practice exercises are not included. Where
+  one is missing, the book says "Practice exercise available in the online edition" or
+  leaves it out.
